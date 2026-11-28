@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-#   bash scripts/livedb.sh up [pg]     start fresh instances (all by default)
-#   bash scripts/livedb.sh down [pg]   stop them and delete their data
+#   bash scripts/livedb.sh up [pg] [valkey]	    start fresh instances (all by default)
+#   bash scripts/livedb.sh down [pg] [valkey]   stop them and delete their data
 #   bash scripts/livedb.sh status
-#   bash scripts/livedb.sh run <command...>    up, run the command, down
+#   bash scripts/livedb.sh run <command...>	    up, run the command, down
 
 set -euo pipefail
 
@@ -13,7 +13,9 @@ PG_PORT=${FLUXMT_TEST_PG_PORT:-5432}
 PG_DB=${FLUXMT_TEST_PG_DB:-fluxmt_test}
 PG_USER=${FLUXMT_TEST_PG_USER:-fluxmt_test}
 
-ALL="pg"
+VALKEY_PORT=${FLUXMT_TEST_VALKEY_PORT:-6379}
+
+ALL="pg valkey"
 
 
 die() {
@@ -23,6 +25,15 @@ die() {
 
 listening() {
     (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+}
+
+wait_port() {
+    for _ in $(seq 1 100); do
+        listening "$1" && return 0
+        sleep 0.1
+    done
+
+    return 1
 }
 
 # pg ----------------------------------------------------------------------------
@@ -55,6 +66,38 @@ pg_down() {
 
 pg_status() {
     if pg_running; then echo "pg: up on $PG_PORT"; else echo "pg: down"; fi
+}
+
+
+# valkey ------------------------------------------------------------------------
+
+valkey_running() {
+    [[ -f $ROOT/valkey.pid ]] && kill -0 "$(cat "$ROOT/valkey.pid")" 2>/dev/null
+}
+
+valkey_up() {
+    command -v valkey-server >/dev/null || die "valkey-server not found (apt install valkey-server)"
+    valkey_running && { echo "valkey: already up on $VALKEY_PORT"; return; }
+    listening "$VALKEY_PORT" && die "port $VALKEY_PORT is taken: sudo systemctl disable --now valkey-server"
+
+    rm -rf "$ROOT/valkey"
+    mkdir -p "$ROOT/valkey"
+
+    valkey-server --port "$VALKEY_PORT" --bind 127.0.0.1 --save "" --appendonly no \
+        --dir "$ROOT/valkey" --pidfile "$ROOT/valkey.pid" --logfile "$ROOT/valkey.log" --daemonize yes >/dev/null
+    wait_port "$VALKEY_PORT" || die "valkey did not start, see $ROOT/valkey.log"
+
+    echo "valkey: up on $VALKEY_PORT"
+}
+
+valkey_down() {
+    valkey_running && kill "$(cat "$ROOT/valkey.pid")"
+    rm -rf "$ROOT/valkey" "$ROOT/valkey.pid" "$ROOT/valkey.log"
+    echo "valkey: down"
+}
+
+valkey_status() {
+    if valkey_running; then echo "valkey: up on $VALKEY_PORT"; else echo "valkey: down"; fi
 }
 
 

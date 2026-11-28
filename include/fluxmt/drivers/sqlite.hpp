@@ -3,7 +3,6 @@
 // Includes --------------------------------------------------------------------
 
 #include <fluxmt/core.hpp>
-#include <fluxmt/executors.hpp>
 #include <fluxmt/drivers/sqlite/backend.hpp>
 #include <fluxmt/drivers/sqlite/connection.hpp>
 #include <fluxmt/drivers/sqlite/dialect.hpp>
@@ -14,6 +13,7 @@
 #include <fluxmt/drivers/sqlite/params.hpp>
 #include <fluxmt/drivers/sqlite/transaction.hpp>
 #include <fluxmt/drivers/sqlite/tx.hpp>
+#include <fluxmt/executors.hpp>
 
 
 // Exports ---------------------------------------------------------------------

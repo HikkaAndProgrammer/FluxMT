@@ -17,7 +17,8 @@
 
                 "FLUXMT_BUILD_TESTS": "ON",
                 "FLUXMT_BUILD_PSQL": "ON",
-                "FLUXMT_BUILD_SQLITE": "ON"
+                "FLUXMT_BUILD_SQLITE": "ON",
+                "FLUXMT_BUILD_VALKEY": "ON"
             }
         },
         {

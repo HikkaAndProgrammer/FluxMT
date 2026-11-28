@@ -24,7 +24,7 @@ target_compile_definitions(test_support PRIVATE
 
 
 #----------------------------------------------------------------------------------------------------------------------
-# module support: test_support_<module> is linked into every live test of that module
+# module support
 #----------------------------------------------------------------------------------------------------------------------
 
 
@@ -41,10 +41,23 @@ if(TARGET fluxmt::psql)
     set_target_properties(test_support_psql PROPERTIES FOLDER "tests/support")
 endif()
 
+
 if(TARGET fluxmt::sqlite)
     add_library(test_support_sqlite STATIC "support/drivers/sqlite/db.cpp")
     target_link_libraries(test_support_sqlite PUBLIC test_support fluxmt::sqlite)
     set_target_properties(test_support_sqlite PROPERTIES FOLDER "tests/support")
+endif()
+
+
+if(TARGET fluxmt::valkey)
+    add_library(test_support_valkey STATIC "support/drivers/valkey/live.cpp")
+    target_link_libraries(test_support_valkey PUBLIC test_support fluxmt::valkey Catch2::Catch2)
+    target_compile_definitions(test_support_valkey PRIVATE
+        FLUXMT_TEST_VALKEY_HOST_DEFAULT="${FLUXMT_TEST_VALKEY_HOST}"
+        FLUXMT_TEST_VALKEY_PORT_DEFAULT="${FLUXMT_TEST_VALKEY_PORT}"
+        FLUXMT_TEST_VALKEY_DB_DEFAULT="${FLUXMT_TEST_VALKEY_DB}"
+    )
+    set_target_properties(test_support_valkey PROPERTIES FOLDER "tests/support")
 endif()
 
 
@@ -182,12 +195,17 @@ add_header_check(sql)
 add_header_check(executors)
 add_header_check(shared)
 
+
 if(TARGET fluxmt::psql)
     add_header_check(psql)
 endif()
 
 if(TARGET fluxmt::sqlite)
     add_header_check(sqlite)
+endif()
+
+if(TARGET fluxmt::valkey)
+    add_header_check(valkey)
 endif()
 
 
@@ -224,3 +242,8 @@ add_layering_check(sql sqlite3 "sqlite3")
 add_layering_check(executors pqxx "pqxx/")
 add_layering_check(executors sqlite3 "sqlite3")
 add_layering_check(executors sql "fluxmt/sql")
+
+add_layering_check(core valkey "valkey/valkey")
+add_layering_check(query valkey "valkey/valkey")
+add_layering_check(sql valkey "valkey/valkey")
+add_layering_check(executors valkey "valkey/valkey")

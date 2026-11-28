@@ -26,6 +26,7 @@ option(FLUXMT_INSTALL "Generate target for installing fluxmt" ${IS_TOP_LEVEL})
 
 option(FLUXMT_BUILD_PSQL "Build fluxmt::psql" OFF)
 option(FLUXMT_BUILD_SQLITE "Build fluxmt::sqlite" OFF)
+option(FLUXMT_BUILD_VALKEY "Build fluxmt::valkey (Valkey through libvalkey)" OFF)
 
 
 set(FLUXMT_ERSLIB_REPOSITORY "https://github.com/HikkaAndProgrammer/erslib.git"
@@ -33,6 +34,10 @@ set(FLUXMT_ERSLIB_REPOSITORY "https://github.com/HikkaAndProgrammer/erslib.git"
 )
 set(FLUXMT_ERSLIB_TAG "v1.2.13"
     CACHE STRING "erslib branch, tag or commit to fetch"
+)
+
+set(FLUXMT_VALKEY_TAG "0.5.0"
+	CACHE STRING "libvalkey branch, tag or commit to fetch"
 )
 
 set_if_undefined(FLUXMT_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/fluxmt"
@@ -213,7 +218,7 @@ list(APPEND FLUXMT_TARGETS fluxmt_sql)
 
 
 #----------------------------------------------------------------------------------------------------------------------
-# fluxmt::executors: with_tx, with_conn, with_query and their try forms, headers only
+# fluxmt::executors
 #----------------------------------------------------------------------------------------------------------------------
 
 
@@ -231,7 +236,7 @@ list(APPEND FLUXMT_TARGETS fluxmt_executors)
 
 
 #----------------------------------------------------------------------------------------------------------------------
-# fluxmt::shared: the text dialects have in common, headers only
+# fluxmt::shared
 #----------------------------------------------------------------------------------------------------------------------
 
 
@@ -293,6 +298,29 @@ if(FLUXMT_BUILD_SQLITE)
 
     target_link_libraries(fluxmt_sqlite PUBLIC fluxmt_shared)
     fluxmt_required_package(fluxmt_sqlite unofficial-sqlite3 unofficial::sqlite3::sqlite3)
+endif()
+
+
+#----------------------------------------------------------------------------------------------------------------------
+# fluxmt::valkey
+#----------------------------------------------------------------------------------------------------------------------
+
+
+if(FLUXMT_BUILD_VALKEY)
+    include(cmake/valkey.cmake)
+    fluxmt_provide_valkey()
+
+    fluxmt_add_driver(valkey
+        SOURCES
+            "src/fluxmt/drivers/valkey/args.cpp"
+            "src/fluxmt/drivers/valkey/connection.cpp"
+            "src/fluxmt/drivers/valkey/dialect.cpp"
+            "src/fluxmt/drivers/valkey/error.cpp"
+            "src/fluxmt/drivers/valkey/executor.cpp"
+            "src/fluxmt/drivers/valkey/transaction.cpp"
+    )
+
+    target_link_libraries(fluxmt_valkey PUBLIC valkey::valkey)
 endif()
 
 
