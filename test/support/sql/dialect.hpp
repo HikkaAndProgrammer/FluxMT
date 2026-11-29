@@ -37,7 +37,6 @@ namespace test::anti {
         shared::insert_columns,
         shared::values,
         shared::conflict,
-        shared::conflict_constraint,
         shared::conflict_action,
         shared::returning,
     };

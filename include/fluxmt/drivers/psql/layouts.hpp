@@ -2,6 +2,7 @@
 
 // fluxmt
 #include <fluxmt/drivers/psql/clauses/distinct_on.hpp>
+#include <fluxmt/drivers/psql/clauses/on_conflict_constraint.hpp>
 #include <fluxmt/drivers/shared.hpp>
 
 
@@ -30,7 +31,7 @@ namespace flux::impl::psql {
         shared::insert_columns,
         shared::values,
         shared::conflict,
-        shared::conflict_constraint,
+        conflict_constraint_fragment,
         shared::conflict_action,
         shared::returning,
     };

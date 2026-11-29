@@ -111,6 +111,24 @@ FLUXMT_TEST_CASE("pool level with_tx and with_conn", "[core]") {
     REQUIRE(flux::with_conn(pool, [](test::fake_connection& conn) { return conn.log.size(); }) == 2);
 }
 
+FLUXMT_TEST_CASE("executors take a lease as an lvalue or an rvalue", "[core]") {
+    flux::Pool<backend> pool({}, { .min_size = 0, .max_size = 1 });
+
+    REQUIRE(flux::with_tx(pool.acquire_or_throw(), [](test::fake_tx&) { return 1; }) == 1);
+
+    auto tried = flux::try_with_tx(pool.acquire_or_throw(), [](test::fake_tx&) { return 2; });
+    REQUIRE(tried);
+    REQUIRE(*tried == 2);
+
+    REQUIRE(flux::with_conn(pool.acquire_or_throw(), [](test::fake_connection&) { return 3; }) == 3);
+
+    auto lease = pool.acquire_or_throw();
+
+    auto conn = flux::try_with_conn(lease, [](test::fake_connection&) { return 4; });
+    REQUIRE(conn);
+    REQUIRE(*conn == 4);
+}
+
 FLUXMT_TEST_CASE("try_with_tx turns an exception into a coded diagnostic", "[core]") {
     flux::Pool<backend> pool({}, { .min_size = 0, .max_size = 1 });
 

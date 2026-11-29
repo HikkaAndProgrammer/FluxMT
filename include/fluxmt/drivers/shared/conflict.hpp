@@ -13,11 +13,6 @@ namespace flux::impl::shared {
         .suffix    = ")",
     };
 
-    inline constexpr slot_info_t conflict_constraint {
-        .slot   = &slots::conflict_constraint,
-        .prefix = "\nON CONFLICT ON CONSTRAINT ",
-    };
-
     inline constexpr slot_info_t conflict_action {
         .slot   = &slots::conflict_action,
         .prefix = "\n",

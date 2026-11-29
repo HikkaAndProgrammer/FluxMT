@@ -30,6 +30,28 @@ namespace flux::impl {
         template<IsConnectable Backend, IsStatementSource Source>
             requires IsExecutor<typename ext::backend_traits<Backend>::default_tx>
         default_result_t<Backend> operator()(
+            Lease<ext::backend_traits<Backend>>& lease, const Source& source, const tx_options_t& opts = {}
+        ) const {
+            using native = typename ext::backend_traits<Backend>::default_tx;
+
+            auto statement = build_statement<native>(source).or_throw();
+
+            return with_tx(lease, [&](native& tx) {
+                return ext::executor_traits<native>::exec(tx, statement);
+            }, opts);
+        }
+
+        template<IsConnectable Backend, IsStatementSource Source>
+            requires IsExecutor<typename ext::backend_traits<Backend>::default_tx>
+        default_result_t<Backend> operator()(
+            Lease<ext::backend_traits<Backend>>&& lease, const Source& source, const tx_options_t& opts = {}
+        ) const {
+            return (*this)(lease, source, opts);
+        }
+
+        template<IsConnectable Backend, IsStatementSource Source>
+            requires IsExecutor<typename ext::backend_traits<Backend>::default_tx>
+        default_result_t<Backend> operator()(
             Pool<Backend>& pool, const Source& source, const tx_options_t& opts = {}
         ) const {
             using native = typename ext::backend_traits<Backend>::default_tx;
@@ -66,6 +88,31 @@ namespace flux::impl {
             return try_invoke<executor_backend_t<NativeTx>>([&] {
                 return ext::executor_traits<NativeTx>::exec(tx, *statement);
             }, label);
+        }
+
+        template<IsConnectable Backend, IsStatementSource Source>
+            requires IsExecutor<typename ext::backend_traits<Backend>::default_tx>
+        ers::Result<default_result_t<Backend>> operator()(
+            Lease<ext::backend_traits<Backend>>& lease, const Source& source, const tx_options_t& opts = {}
+        ) const {
+            using native = typename ext::backend_traits<Backend>::default_tx;
+            using R = ers::Result<default_result_t<Backend>>;
+
+            auto statement = build_statement<native>(source);
+            if (!statement)
+                return R(std::move(statement).extract_error());
+
+            return try_with_tx(lease, [&](native& tx) {
+                return with_query(tx, *statement);
+            }, opts);
+        }
+
+        template<IsConnectable Backend, IsStatementSource Source>
+            requires IsExecutor<typename ext::backend_traits<Backend>::default_tx>
+        ers::Result<default_result_t<Backend>> operator()(
+            Lease<ext::backend_traits<Backend>>&& lease, const Source& source, const tx_options_t& opts = {}
+        ) const {
+            return (*this)(lease, source, opts);
         }
 
         template<IsConnectable Backend, IsStatementSource Source>

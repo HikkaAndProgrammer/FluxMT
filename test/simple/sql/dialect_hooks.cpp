@@ -123,11 +123,6 @@ namespace {
         return r ? r->text : std::string("<error>");
     }
 
-    template<typename Backend, const auto& Layout>
-    std::string sql_of(const flux::sql::QueryBuilder<Backend, Layout>& builder) {
-        return sql_of(builder.erased());
-    }
-
     std::string sql_of(const flux::sql::Expr& expr, const flux::ext::SqlDialect& dialect = hook()) {
         flux::ext::SqlContext ctx(dialect);
 

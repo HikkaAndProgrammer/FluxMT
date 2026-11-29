@@ -36,6 +36,22 @@ namespace flux::impl {
         static_cast<bool>(what);
         *what;
     };
+
+    template<typename U>
+    concept IsValueKind = HasValueTraits<U>
+        || std::same_as<U, Value>
+        || std::same_as<U, bool>
+        || std::integral<U>
+        || std::floating_point<U>
+        || std::is_enum_v<U>
+        || std::convertible_to<const U&, std::string_view>
+        || std::same_as<U, value_bytes_t>
+        || IsOptionalLike<U>
+        || std::ranges::input_range<U>;
+
+    template<typename T>
+    concept IsValueConvertible = IsValueKind<std::remove_cvref_t<T>>
+        || std::constructible_from<Value, T>;
 }
 
 

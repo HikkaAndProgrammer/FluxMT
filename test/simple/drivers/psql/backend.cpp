@@ -49,7 +49,7 @@ FLUXMT_TEST_CASE("psql backend is a sql backend at compile time", "[psql]") {
 
 FLUXMT_TEST_CASE("psql backend accepts typed clauses", "[psql]") {
     using B = flux::psql::backend;
-    using namespace flux::orm;
+    using namespace flux::psql::orm;
 
     namespace impl = flux::impl;
 

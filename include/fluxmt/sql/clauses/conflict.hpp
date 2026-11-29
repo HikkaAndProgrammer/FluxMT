@@ -54,12 +54,6 @@ namespace flux::impl::clauses {
     }
 
 
-    inline SqlClause<&slots::conflict_constraint, no_needs> on_conflict_constraint(std::string name) {
-        return SqlClause<&slots::conflict_constraint, no_needs>(
-            identifier(&slots::conflict_constraint, std::move(name)));
-    }
-
-
     inline SqlClause<&slots::conflict_action, no_needs> do_nothing() {
         return SqlClause<&slots::conflict_action, no_needs>(make_do_nothing_clause());
     }

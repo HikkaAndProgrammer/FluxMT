@@ -36,7 +36,6 @@ FLUXMT_TEST_CASE("clause factories return tags of their slot", "[sql]") {
     STATIC_REQUIRE(decltype(set("a", 1))::slot == &flux::slots::set);
     STATIC_REQUIRE(decltype(values(1, 2))::slot == &flux::slots::values);
     STATIC_REQUIRE(decltype(on_conflict("id"))::slot == &flux::slots::conflict);
-    STATIC_REQUIRE(decltype(on_conflict_constraint("c"))::slot == &flux::slots::conflict_constraint);
     STATIC_REQUIRE(decltype(do_nothing())::slot == &flux::slots::conflict_action);
     STATIC_REQUIRE(decltype(do_update("a", "b"))::slot == &flux::slots::conflict_action);
 }

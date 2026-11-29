@@ -96,6 +96,11 @@ namespace flux::impl {
         }
 
         template<IsConnectable Backend, typename Fn>
+        auto operator()(Lease<ext::backend_traits<Backend>>&& lease, Fn&& fn, const tx_options_t& opts = {}) const {
+            return (*this)(lease, std::forward<Fn>(fn), opts);
+        }
+
+        template<IsConnectable Backend, typename Fn>
         auto operator()(Pool<Backend>& pool, Fn&& fn, const tx_options_t& opts = {}) const {
             using R = ers::as_result_t<decltype(with_tx(
                 std::declval<typename Pool<Backend>::lease_type&>(),

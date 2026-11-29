@@ -19,9 +19,21 @@ namespace flux::impl {
     struct with_conn_fn {
         template<IsConnectable Backend, typename Fn>
             requires std::invocable<Fn, connection_t<Backend>&>
+        auto operator()(Lease<ext::backend_traits<Backend>>& lease, Fn&& fn) const {
+            return std::forward<Fn>(fn)(*lease);
+        }
+
+        template<IsConnectable Backend, typename Fn>
+            requires std::invocable<Fn, connection_t<Backend>&>
+        auto operator()(Lease<ext::backend_traits<Backend>>&& lease, Fn&& fn) const {
+            return (*this)(lease, std::forward<Fn>(fn));
+        }
+
+        template<IsConnectable Backend, typename Fn>
+            requires std::invocable<Fn, connection_t<Backend>&>
         auto operator()(Pool<Backend>& pool, Fn&& fn) const {
             auto lease = pool.acquire_or_throw();
-            return std::forward<Fn>(fn)(*lease);
+            return (*this)(lease, std::forward<Fn>(fn));
         }
     };
 
@@ -33,6 +45,20 @@ namespace flux::impl {
     struct try_with_conn_fn {
         template<IsConnectable Backend, typename Fn>
             requires std::invocable<Fn, connection_t<Backend>&>
+        auto operator()(Lease<ext::backend_traits<Backend>>& lease, Fn&& fn) const {
+            return try_invoke<Backend>([&] {
+                return std::forward<Fn>(fn)(*lease);
+            });
+        }
+
+        template<IsConnectable Backend, typename Fn>
+            requires std::invocable<Fn, connection_t<Backend>&>
+        auto operator()(Lease<ext::backend_traits<Backend>>&& lease, Fn&& fn) const {
+            return (*this)(lease, std::forward<Fn>(fn));
+        }
+
+        template<IsConnectable Backend, typename Fn>
+            requires std::invocable<Fn, connection_t<Backend>&>
         auto operator()(Pool<Backend>& pool, Fn&& fn) const {
             using R = ers::as_result_t<std::invoke_result_t<Fn, connection_t<Backend>&>>;
 
@@ -40,9 +66,7 @@ namespace flux::impl {
             if (!lease)
                 return R(std::move(lease).extract_error());
 
-            return try_invoke<Backend>([&] {
-                return std::forward<Fn>(fn)(**lease);
-            });
+            return (*this)(*lease, std::forward<Fn>(fn));
         }
     };
 

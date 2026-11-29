@@ -191,9 +191,6 @@ FLUXMT_TEST_CASE("query insert with set", "[sql]") {
     CHECK(sql_of(insert_into("t") | set("a", "x"s, "at", now()) | returning("id"))
         == "INSERT INTO t (a, at)\nVALUES (?1, now())\nRETURNING id");
 
-    CHECK(sql_of(insert_into("t") | set("a", 1, "b", 2) | on_conflict_constraint("t_a_key") | do_nothing())
-        == "INSERT INTO t (a, b)\nVALUES (?1, ?2)\nON CONFLICT ON CONSTRAINT t_a_key\nDO NOTHING");
-
     CHECK(sql_of(insert_into("t") | returning("id") | set("a", 1, "b", 2))
         == "INSERT INTO t (a, b)\nVALUES (?1, ?2)\nRETURNING id");
 }

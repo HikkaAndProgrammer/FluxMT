@@ -25,6 +25,7 @@ namespace flux::impl::psql {
 namespace flux::psql::orm {
     using namespace flux::orm;
     using impl::psql::distinct_on;
+    using impl::psql::on_conflict_constraint;
     using impl::psql::array_agg_of;
     using impl::psql::bool_and_of;
     using impl::psql::bool_or_of;

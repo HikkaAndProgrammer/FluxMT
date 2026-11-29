@@ -9,6 +9,7 @@
 #include <vector>
 
 // fluxmt
+#include <fluxmt/drivers/psql/clauses/on_conflict_constraint.hpp>
 #include <fluxmt/drivers/sqlite.hpp>
 
 // test
@@ -17,6 +18,8 @@
 
 
 using namespace flux::sqlite::orm;
+
+using flux::impl::psql::on_conflict_constraint;
 
 using std::string_literals::operator ""s;
 

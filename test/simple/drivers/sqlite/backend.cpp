@@ -2,6 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 // fluxmt
+#include <fluxmt/drivers/psql/clauses/on_conflict_constraint.hpp>
 #include <fluxmt/drivers/sqlite.hpp>
 #include <fluxmt/sql.hpp>
 
@@ -10,6 +11,8 @@
 
 
 using backend = flux::sqlite::backend;
+
+using flux::impl::psql::on_conflict_constraint;
 
 static_assert(flux::IsBackend<backend>);
 static_assert(flux::IsConnectable<backend>);
