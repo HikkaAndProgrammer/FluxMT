@@ -5,6 +5,7 @@
 #include <fluxmt/core/error.hpp>
 #include <fluxmt/core/info.hpp>
 #include <fluxmt/core/pool.hpp>
+#include <fluxmt/core/read/error.hpp>
 #include <fluxmt/core/try_invoke.hpp>
 #include <fluxmt/core/tx.hpp>
 #include <fluxmt/core/value.hpp>
