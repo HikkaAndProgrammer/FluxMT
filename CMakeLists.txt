@@ -32,7 +32,7 @@ option(FLUXMT_BUILD_VALKEY "Build fluxmt::valkey (Valkey through libvalkey)" OFF
 set(FLUXMT_ERSLIB_REPOSITORY "https://github.com/HikkaAndProgrammer/erslib.git"
     CACHE STRING "Where to fetch erslib from when find_package can't find it"
 )
-set(FLUXMT_ERSLIB_TAG "v1.2.13"
+set(FLUXMT_ERSLIB_TAG "v1.2.15"
     CACHE STRING "erslib branch, tag or commit to fetch"
 )
 

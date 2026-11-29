@@ -50,8 +50,12 @@ void flux::impl::sqlite::bind(sqlite3_stmt* stmt, int index, const Value& value)
                 return sqlite3_bind_zeroblob64(stmt, index, 0);
 
             return sqlite3_bind_blob64(stmt, index, v.data(), v.size(), SQLITE_TRANSIENT);
-        } else if constexpr (std::same_as<T, ers::date_t> || std::same_as<T, ers::timestamp_t> || std::same_as<T, ers::uuid>)
-            return bind_text(stmt, index, to_text(v));
+        } else if constexpr (std::same_as<T, ers::date_t>)
+            return bind_text(stmt, index, date_to_text(v));
+        else if constexpr (std::same_as<T, ers::timestamp_t>)
+            return bind_text(stmt, index, timestamp_to_text(v));
+        else if constexpr (std::same_as<T, ers::uuid>)
+            return bind_text(stmt, index, uuid_to_text(v));
         else if constexpr (std::same_as<T, value_array_t>)
             throw std::invalid_argument("SQLite has not array type");
         else if constexpr (std::same_as<T, custom_value_t>)
