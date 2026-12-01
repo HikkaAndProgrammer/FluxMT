@@ -12,7 +12,7 @@
 // fluxmt
 #include <fluxmt/core/value.hpp>
 #include <fluxmt/sql/context.hpp>
-#include <fluxmt/sql/error.hpp>
+#include <fluxmt/sql/error_code.hpp>
 #include <fluxmt/query/clause.hpp>
 
 

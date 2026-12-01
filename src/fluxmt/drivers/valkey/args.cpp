@@ -8,7 +8,7 @@
 #include <utility>
 
 // fluxmt
-#include <fluxmt/core/value_text.hpp>
+#include <fluxmt/core/text.hpp>
 
 
 // Implementation --------------------------------------------------------------
@@ -28,11 +28,11 @@ std::string flux::impl::valkey::to_arg(const Value& value) {
         else if constexpr (std::same_as<T, value_bytes_t>)
             return { reinterpret_cast<const char*>(v.data()), v.size() };
         else if constexpr (std::same_as<T, ers::date_t>)
-            return date_to_text(v);
+            return to_text(v);
         else if constexpr (std::same_as<T, ers::timestamp_t>)
-            return timestamp_to_text(v);
+            return to_text(v);
         else if constexpr (std::same_as<T, ers::uuid>)
-            return uuid_to_text(v);
+            return ers::to_string(v);
         else if constexpr (std::same_as<T, value_array_t>)
             throw std::invalid_argument("a Valkey argument cannot be an array");
         else if constexpr (std::same_as<T, custom_value_t>)

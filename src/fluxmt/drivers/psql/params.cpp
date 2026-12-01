@@ -56,11 +56,11 @@ std::string flux::impl::psql::to_text(const Value& value) {
         else if constexpr (std::same_as<T, value_bytes_t>)
             return bytes_text(v);
         else if constexpr (std::same_as<T, ers::timestamp_t>)
-            return ers::timestamp_to_iso8601(v);
+            return ers::to_iso8601(v);
         else if constexpr (std::same_as<T, ers::date_t>)
-            return ers::date_to_iso8601(v);
+            return ers::to_iso8601(v);
         else if constexpr (std::same_as<T, ers::uuid>)
-            return ers::uuid_to_string(v);
+            return ers::to_string(v);
         else if constexpr (std::same_as<T, value_array_t>) {
             std::string out = "{";
             bool first = true;

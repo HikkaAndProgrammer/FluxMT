@@ -9,7 +9,7 @@
 #include <erslib/core/type/diagnostic.hpp>
 
 // fluxmt
-#include <fluxmt/core/error.hpp>
+#include <fluxmt/core/error_code.hpp>
 
 // export
 #include <fluxmt/export.hpp>

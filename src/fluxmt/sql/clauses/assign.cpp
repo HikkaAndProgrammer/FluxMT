@@ -5,7 +5,7 @@
 #include <vector>
 
 // fluxmt
-#include <fluxmt/sql/error.hpp>
+#include <fluxmt/sql/error_code.hpp>
 
 // clauses
 #include "assign.inl"

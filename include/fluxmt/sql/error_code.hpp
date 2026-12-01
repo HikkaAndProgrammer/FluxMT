@@ -4,7 +4,7 @@
 #include <erslib/core/type/error_code.hpp>
 
 // fluxmt
-#include <fluxmt/query/error.hpp>
+#include <fluxmt/query/error_code.hpp>
 
 
 // Macros ----------------------------------------------------------------------

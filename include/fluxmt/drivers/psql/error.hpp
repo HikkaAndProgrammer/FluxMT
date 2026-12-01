@@ -4,7 +4,7 @@
 #include <string_view>
 
 // fluxmt
-#include <fluxmt/core/error.hpp>
+#include <fluxmt/core/error_code.hpp>
 
 // export
 #include <fluxmt/export.hpp>

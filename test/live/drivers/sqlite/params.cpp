@@ -44,11 +44,11 @@ FLUXMT_TEST_CASE("sqlite blob round trip", "[sqlite]") {
 FLUXMT_TEST_CASE("sqlite time and uuid are stored as text", "[sqlite]") {
     const auto day = std::chrono::sys_days{ std::chrono::year(2026) / 11 / 24 };
     const ers::timestamp_t moment = day + std::chrono::hours(12) + std::chrono::minutes(30);
-    const ers::uuid id = ers::uuid_from_string("123e4567-e89b-12d3-a456-426614174000");
+    const ers::uuid id = ers::to_uuid("123e4567-e89b-12d3-a456-426614174000");
 
     REQUIRE(as<std::string>(roundtrip(ers::date_t{ day })) == "2026-11-24");
     REQUIRE(as<std::string>(roundtrip(moment)) == "2026-11-24 12:30:00.000000");
-    REQUIRE(as<std::string>(roundtrip(id)) == ers::uuid_to_string(id));
+    REQUIRE(as<std::string>(roundtrip(id)) == ers::to_string(id));
 }
 
 FLUXMT_TEST_CASE("sqlite rejects what it cannot store", "[sqlite]") {

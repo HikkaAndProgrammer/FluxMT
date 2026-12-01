@@ -6,7 +6,7 @@
 #include <string>
 
 // fluxmt
-#include <fluxmt/sql/error.hpp>
+#include <fluxmt/sql/error_code.hpp>
 #include <fluxmt/sql/identifier.hpp>
 
 

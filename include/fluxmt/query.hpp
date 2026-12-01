@@ -7,7 +7,7 @@
 #include <fluxmt/query/conditional.hpp>
 #include <fluxmt/query/context.hpp>
 #include <fluxmt/query/dialect.hpp>
-#include <fluxmt/query/error.hpp>
+#include <fluxmt/query/error_code.hpp>
 #include <fluxmt/query/executor.hpp>
 #include <fluxmt/query/layout.hpp>
 #include <fluxmt/query/query.hpp>

@@ -7,7 +7,7 @@
 #include <erslib/core/util/string.hpp>
 
 // fluxmt
-#include <fluxmt/core/error.hpp>
+#include <fluxmt/core/error_code.hpp>
 #include <fluxmt/drivers/psql/error.hpp>
 
 

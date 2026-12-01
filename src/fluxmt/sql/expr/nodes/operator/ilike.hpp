@@ -9,7 +9,7 @@
 // fluxmt
 #include <fluxmt/sql/context.hpp>
 #include <fluxmt/sql/dialect.hpp>
-#include <fluxmt/sql/error.hpp>
+#include <fluxmt/sql/error_code.hpp>
 #include <fluxmt/sql/expr/expr.hpp>
 #include <fluxmt/sql/expr/node.hpp>
 

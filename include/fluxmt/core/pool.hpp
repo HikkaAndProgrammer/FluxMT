@@ -15,7 +15,7 @@
 
 // fluxmt
 #include <fluxmt/core/connectable.hpp>
-#include <fluxmt/core/error.hpp>
+#include <fluxmt/core/error_code.hpp>
 
 
 // Implementation --------------------------------------------------------------

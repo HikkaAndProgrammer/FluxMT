@@ -7,7 +7,7 @@
 
 // fluxmt
 #include <fluxmt/sql/context.hpp>
-#include <fluxmt/sql/error.hpp>
+#include <fluxmt/sql/error_code.hpp>
 
 
 // Details ---------------------------------------------------------------------

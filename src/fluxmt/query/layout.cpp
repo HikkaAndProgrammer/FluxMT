@@ -4,7 +4,7 @@
 #include <algorithm>
 
 // fluxmt
-#include <fluxmt/query/error.hpp>
+#include <fluxmt/query/error_code.hpp>
 
 
 // Implementation --------------------------------------------------------------

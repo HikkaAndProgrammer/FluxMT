@@ -1,4 +1,4 @@
-#include "fluxmt/core/error.hpp"
+#include "fluxmt/core/error_code.hpp"
 
 
 bool flux::impl::is_retryable(const std::error_code& code) noexcept {
