@@ -7,7 +7,7 @@
 #include <vector>
 
 // fluxmt
-#include <fluxmt/core/value_traits.hpp>
+#include <fluxmt/core/traits.hpp>
 #include <fluxmt/drivers/valkey/backend.hpp>
 #include <fluxmt/drivers/valkey/transaction.hpp>
 #include <fluxmt/query/executor.hpp>
@@ -46,7 +46,7 @@ namespace flux::impl::valkey {
         out.params.reserve(sizeof...(Args) + 1);
 
         out.params.emplace_back(std::move(name));
-        (out.params.push_back(to_value(std::forward<Args>(args))), ...);
+        (out.params.push_back(encode(std::forward<Args>(args))), ...);
 
         for (size_t i = 2; i <= out.params.size(); ++i)
             out.text += " $" + std::to_string(i);

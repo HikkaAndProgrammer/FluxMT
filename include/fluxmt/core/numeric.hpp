@@ -44,18 +44,38 @@ namespace flux::impl {
     FLUXMT_EXPORT numeric_t to_numeric(ers::u64 units, int scale = 0);
 
     FLUXMT_EXPORT std::string to_text(const numeric_t& number);
+
+    FLUXMT_EXPORT ers::i64 to_i64(const numeric_t& number, int scale = 0);
     FLUXMT_EXPORT ers::Result<ers::i64> try_i64(const numeric_t& number, int scale = 0);
+    FLUXMT_EXPORT ers::maybe<ers::i64> maybe_i64(const numeric_t& number, int scale = 0);
+
+    FLUXMT_EXPORT ers::u64 to_u64(const numeric_t& number, int scale = 0);
     FLUXMT_EXPORT ers::Result<ers::u64> try_u64(const numeric_t& number, int scale = 0);
+    FLUXMT_EXPORT ers::maybe<ers::u64> maybe_u64(const numeric_t& number, int scale = 0);
+
+    FLUXMT_EXPORT ers::f64 to_f64(const numeric_t& number);
     FLUXMT_EXPORT ers::Result<ers::f64> try_f64(const numeric_t& number);
+    FLUXMT_EXPORT ers::maybe<ers::f64> maybe_f64(const numeric_t& number);
+
+
+    FLUXMT_EXPORT Value encode_numeric(const numeric_t& number);
+    FLUXMT_EXPORT decoded_t<numeric_t> decode_numeric(const Value& value);
 }
 
 
 // Specializations -------------------------------------------------------------
 
 template<>
-struct flux::ext::value_traits<flux::impl::numeric_t> {
-    static Value to_value(const impl::numeric_t& number);
-    static ers::Result<impl::numeric_t> from_value(const Value& value);
+struct flux::ext::value_traits<flux::impl::numeric_t> : value_codec<impl::numeric_t, value_traits<impl::numeric_t>> {
+    template<typename OnError>
+    static impl::failure_result_t<OnError> encode_with(const impl::numeric_t& number, OnError&&) {
+        return impl::encode_numeric(number);
+    }
+
+    template<typename OnError>
+    static impl::failure_result_t<OnError> decode_with(const Value& value, OnError&& on_error) {
+        return impl::resolve(impl::decode_numeric(value), on_error);
+    }
 };
 
 
@@ -69,7 +89,16 @@ namespace flux {
     using impl::maybe_numeric;
 
     using impl::to_text;
+
+    using impl::to_i64;
     using impl::try_i64;
+    using impl::maybe_i64;
+
+    using impl::to_u64;
     using impl::try_u64;
+    using impl::maybe_u64;
+
+    using impl::to_f64;
     using impl::try_f64;
+    using impl::maybe_f64;
 }

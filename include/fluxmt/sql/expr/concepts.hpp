@@ -5,7 +5,7 @@
 #include <type_traits>
 
 // fluxmt
-#include <fluxmt/core/value_traits.hpp>
+#include <fluxmt/core/traits.hpp>
 #include <fluxmt/sql/expr/fwd.hpp>
 
 
@@ -22,7 +22,7 @@ namespace flux::impl {
     concept IsExprValue = !IsExprObject<T>
         && !IsExprSource<std::remove_cvref_t<T>>
         && !std::convertible_to<T, ExprNodePtr>
-        && IsValueConvertible<T>;
+        && HasEncoder<std::remove_cvref_t<T>>;
 
     template<typename T>
     concept IsExpr = IsExprObject<T>

@@ -3,8 +3,11 @@
 // std
 #include <algorithm>
 #include <charconv>
+#include <expected>
 #include <limits>
+#include <string>
 #include <system_error>
+#include <utility>
 
 // ers
 #include <erslib/core/convert/number.hpp>
@@ -24,24 +27,31 @@ namespace {
             : digits.substr(first);
     }
 
-    ers::Result<ers::u64> magnitude(const flux::numeric_t& number, int scale) {
-        using flux::EReadError;
+    auto numeric_failure(const flux::numeric_t& number, std::string_view what) {
+        return [&number, what] {
+            return ers::make_error(flux::EReadError::OutOfRange, "{} {}",
+                flux::to_text(number), what);
+        };
+    }
 
-        if (number.type != flux::ENumericType::Finite) {
-            return ers::make_error(EReadError::OutOfRange, "{} is not a finite number",
-                flux::to_text(number));
-        }
+
+    template<typename OnError, typename Then>
+    flux::impl::failure_result_t<OnError> with_magnitude(const flux::numeric_t& number, int scale, OnError&& on_error, Then&& then) {
+        if (number.type != flux::ENumericType::Finite)
+            return on_error(numeric_failure(number, "is not a finite number"));
 
         if (scale < 0) {
-            return ers::make_error(EReadError::OutOfRange, "scale {} is negative",
-                scale);
+            return on_error([scale] {
+                return ers::make_error(flux::EReadError::OutOfRange, "scale {} is negative",
+                    scale);
+            });
         }
 
 
         std::string_view digits = number.digits;
 
         if (digits == "0")
-            return ers::u64 { 0 };
+            return then(ers::u64 { 0 });
 
 
         std::string joined;
@@ -49,10 +59,8 @@ namespace {
         if (scale >= number.scale) {
             auto extra = static_cast<size_t>(scale - number.scale);
 
-            if (extra > 19) {
-                return ers::make_error(EReadError::OutOfRange, "{} does not fit 64 bits",
-                    flux::to_text(number));
-            }
+            if (extra > 19)
+                return on_error(numeric_failure(number, "does not fit 64 bits"));
 
             joined = digits;
             joined.append(extra, '0');
@@ -60,8 +68,10 @@ namespace {
             auto drop = static_cast<size_t>(number.scale - scale);
 
             if (digits.size() <= drop || digits.substr(digits.size() - drop).find_first_not_of('0') != std::string_view::npos) {
-                return ers::make_error(EReadError::OutOfRange, "{} has digits beyond scale {}",
-                    flux::to_text(number), scale);
+                return on_error([&number, scale] {
+                    return ers::make_error(flux::EReadError::OutOfRange, "{} has digits beyond scale {}",
+                        flux::to_text(number), scale);
+                });
             }
 
             joined = digits.substr(0, digits.size() - drop);
@@ -71,12 +81,54 @@ namespace {
         ers::u64 result = 0;
         auto [end, code] = std::from_chars(joined.data(), joined.data() + joined.size(), result);
 
-        if (code != std::errc {}) {
-            return ers::make_error(EReadError::OutOfRange, "{} does not fit 64 bits",
-                flux::to_text(number));
-        }
+        if (code != std::errc {})
+            return on_error(numeric_failure(number, "does not fit 64 bits"));
 
-        return result;
+        return then(result);
+    }
+
+
+    template<typename OnError>
+    flux::impl::failure_result_t<OnError> convert_i64(const flux::numeric_t& number, int scale, OnError&& on_error) {
+        return with_magnitude(number, scale, on_error, [&](ers::u64 units) -> flux::impl::failure_result_t<OnError> {
+            constexpr auto limit = static_cast<ers::u64>(std::numeric_limits<ers::i64>::max());
+
+            if (units > limit + (number.negative ? 1 : 0))
+                return on_error(numeric_failure(number, "does not fit i64"));
+
+            return number.negative
+                ? static_cast<ers::i64>(0 - units)
+                : static_cast<ers::i64>(units);
+        });
+    }
+
+    template<typename OnError>
+    flux::impl::failure_result_t<OnError> convert_u64(const flux::numeric_t& number, int scale, OnError&& on_error) {
+        if (number.negative)
+            return on_error(numeric_failure(number, "is negative"));
+
+        return with_magnitude(number, scale, on_error, [](ers::u64 units) -> flux::impl::failure_result_t<OnError> {
+            return units;
+        });
+    }
+
+    template<typename OnError>
+    flux::impl::failure_result_t<OnError> convert_f64(const flux::numeric_t& number, OnError&& on_error) {
+        if (number.type == flux::ENumericType::NaN)
+            return std::numeric_limits<ers::f64>::quiet_NaN();
+
+        if (number.type == flux::ENumericType::Infinity)
+            return std::numeric_limits<ers::f64>::infinity() * (number.negative ? -1 : 1);
+
+
+        auto text = flux::to_text(number);
+
+        if (auto converted = ers::maybe_number<ers::f64>(text))
+            return *converted;
+
+        return on_error([&text] {
+            return ers::try_number<ers::f64>(text).extract_error();
+        });
     }
 }
 
@@ -199,71 +251,84 @@ std::string flux::impl::to_text(const numeric_t& number) {
     return out;
 }
 
+ers::i64 flux::impl::to_i64(const numeric_t& number, int scale) {
+    return convert_i64(number, scale, [](IsFailure auto&& failure) -> ers::i64 {
+        throw ers::make_conversion_error(failure().to_string());
+    });
+}
+
 ers::Result<ers::i64> flux::impl::try_i64(const numeric_t& number, int scale) {
-    auto units = ERS_TRY(magnitude(number, scale));
-    constexpr auto limit = static_cast<ers::u64>(std::numeric_limits<ers::i64>::max());
+    return convert_i64(number, scale, [](IsFailure auto&& failure) -> ers::Result<ers::i64> {
+        return failure();
+    });
+}
 
-    if (!number.negative) {
-        if (units > limit) {
-            return ers::make_error(EReadError::OutOfRange, "{} does not fit i64",
-                to_text(number));
-        }
+ers::maybe<ers::i64> flux::impl::maybe_i64(const numeric_t& number, int scale) {
+    return convert_i64(number, scale, [](IsFailure auto&&) -> ers::maybe<ers::i64> {
+        return ers::none;
+    });
+}
 
-        return static_cast<ers::i64>(units);
-    }
 
-    if (units > limit + 1) {
-        return ers::make_error(EReadError::OutOfRange, "{} does not fit i64",
-            to_text(number));
-    }
-
-    return static_cast<ers::i64>(0 - units);
+ers::u64 flux::impl::to_u64(const numeric_t& number, int scale) {
+    return convert_u64(number, scale, [](IsFailure auto&& failure) -> ers::u64 {
+        throw ers::make_conversion_error(failure().to_string());
+    });
 }
 
 ers::Result<ers::u64> flux::impl::try_u64(const numeric_t& number, int scale) {
-    if (number.negative) {
-        return ers::make_error(EReadError::OutOfRange, "{} is negative",
-            to_text(number));
-    }
+    return convert_u64(number, scale, [](IsFailure auto&& failure) -> ers::Result<ers::u64> {
+        return failure();
+    });
+}
 
-    return magnitude(number, scale);
+ers::maybe<ers::u64> flux::impl::maybe_u64(const numeric_t& number, int scale) {
+    return convert_u64(number, scale, [](IsFailure auto&&) -> ers::maybe<ers::u64> {
+        return ers::none;
+    });
+}
+
+
+ers::f64 flux::impl::to_f64(const numeric_t& number) {
+    return convert_f64(number, [](IsFailure auto&& failure) -> ers::f64 {
+        throw ers::make_conversion_error(failure().to_string());
+    });
 }
 
 ers::Result<ers::f64> flux::impl::try_f64(const numeric_t& number) {
-    if (number.type == ENumericType::NaN)
-        return std::numeric_limits<ers::f64>::quiet_NaN();
+    return convert_f64(number, [](IsFailure auto&& failure) -> ers::Result<ers::f64> {
+        return failure();
+    });
+}
 
-    if (number.type == ENumericType::Infinity)
-        return std::numeric_limits<ers::f64>::infinity() * (number.negative ? -1 : 1);
-
-    return ers::try_number<ers::f64>(to_text(number));
+ers::maybe<ers::f64> flux::impl::maybe_f64(const numeric_t& number) {
+    return convert_f64(number, [](IsFailure auto&&) -> ers::maybe<ers::f64> {
+        return ers::none;
+    });
 }
 
 
-// Specializations -------------------------------------------------------------
+// Traits
 
-flux::Value flux::ext::value_traits<flux::numeric_t>::to_value(const numeric_t& number) {
+flux::Value flux::impl::encode_numeric(const numeric_t& number) {
     return custom_value_t {
-        .type = std::string(impl::numeric_type),
+        .type = std::string(numeric_type),
         .text = to_text(number),
     };
 }
 
-ers::Result<flux::numeric_t> flux::ext::value_traits<flux::numeric_t>::from_value(const Value& value) {
-    auto parse = [](std::string_view text) -> ers::Result<numeric_t> {
-        if (auto number = maybe_numeric(text))
-            return *number;
+flux::impl::decoded_t<flux::numeric_t> flux::impl::decode_numeric(const Value& value) {
+    const std::string* text = value.get_if<std::string>();
 
-        return ers::make_error(EReadError::TypeMismatch, "wanted numeric, got string '{}'",
-            text);
-    };
+    if (const auto* custom = value.get_if<custom_value_t>(); custom && custom->type == numeric_type)
+        text = &custom->text;
 
+    if (text) {
+        if (auto number = maybe_numeric(*text))
+            return std::move(*number);
 
-    if (const auto* custom = value.get_if<custom_value_t>(); custom && custom->type == impl::numeric_type)
-        return parse(custom->text);
-
-    if (const auto* text = value.get_if<std::string>())
-        return parse(*text);
+        return std::unexpected(mismatch("numeric", value));
+    }
 
     if (const auto* number = value.get_if<ers::i64>())
         return to_numeric(*number);
@@ -271,9 +336,5 @@ ers::Result<flux::numeric_t> flux::ext::value_traits<flux::numeric_t>::from_valu
     if (const auto* number = value.get_if<ers::u64>())
         return to_numeric(*number);
 
-    if (value.is_null())
-        return ers::make_error(EReadError::NullValue, "wanted numeric, got null");
-
-
-    return ers::make_error(EReadError::TypeMismatch, "wanted numeric got value of another type");
+    return std::unexpected(mismatch("numeric", value));
 }

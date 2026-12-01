@@ -32,7 +32,7 @@ option(FLUXMT_BUILD_VALKEY "Build fluxmt::valkey (Valkey through libvalkey)" OFF
 set(FLUXMT_ERSLIB_REPOSITORY "https://github.com/HikkaAndProgrammer/erslib.git"
     CACHE STRING "Where to fetch erslib from when find_package can't find it"
 )
-set(FLUXMT_ERSLIB_TAG "v1.2.18"
+set(FLUXMT_ERSLIB_TAG "v1.2.19"
     CACHE STRING "erslib branch, tag or commit to fetch"
 )
 
@@ -141,6 +141,18 @@ target_sources(fluxmt_core
 		"src/fluxmt/core/text.cpp"
         "src/fluxmt/core/value.cpp"
         "src/fluxmt/core/version.cpp"
+
+		"src/fluxmt/core/read/value.cpp"
+
+		"src/fluxmt/core/traits/bool.cpp"
+		"src/fluxmt/core/traits/bytes.cpp"
+		"src/fluxmt/core/traits/date.cpp"
+		"src/fluxmt/core/traits/floating.cpp"
+		"src/fluxmt/core/traits/integer.cpp"
+		"src/fluxmt/core/traits/string.cpp"
+		"src/fluxmt/core/traits/time.cpp"
+		"src/fluxmt/core/traits/uuid.cpp"
+		"src/fluxmt/core/traits/value.cpp"
 )
 
 fluxmt_required_package(fluxmt_core boost_uuid Boost::uuid)

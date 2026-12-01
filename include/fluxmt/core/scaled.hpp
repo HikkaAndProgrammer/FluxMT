@@ -2,18 +2,18 @@
 
 // std
 #include <compare>
-#include <limits>
-#include <string>
 
 // ers
 #include <erslib/core/type/general.hpp>
-#include <erslib/core/type/result.hpp>
 
 // fluxmt
 #include <fluxmt/core/numeric.hpp>
-#include <fluxmt/core/read/error_code.hpp>
+#include <fluxmt/core/read/failure.hpp>
 #include <fluxmt/core/value.hpp>
 #include <fluxmt/core/value_traits.hpp>
+
+// export
+#include <fluxmt/export.hpp>
 
 
 // Implementation --------------------------------------------------------------
@@ -29,11 +29,6 @@ namespace flux::impl {
     };
 
 
-    FLUXMT_EXPORT ers::Result<ers::i64> to_scaled_units(const Value& value);
-}
-
-
-namespace flux::impl {
     template<int Scale>
     struct decimal_t {
         static_assert(Scale >= 0, "scale cannot be negative");
@@ -44,43 +39,58 @@ namespace flux::impl {
     };
 
 
-    FLUXMT_EXPORT Value to_decimal_value(ers::i64 units, int scale);
-    FLUXMT_EXPORT ers::Result<ers::i64> to_decimal_units(const Value& value, int scale);
+    FLUXMT_EXPORT decoded_t<ers::i64> decode_scaled_units(const Value& value);
+    FLUXMT_EXPORT Value encode_decimal(ers::i64 units, int scale);
 }
 
 
 // Specializations -------------------------------------------------------------
 
 template<int Scale>
-struct flux::ext::value_traits<flux::impl::scaled_t<Scale>> {
+struct flux::ext::value_traits<flux::impl::scaled_t<Scale>> : value_codec<impl::scaled_t<Scale>, value_traits<impl::scaled_t<Scale>>> {
     using type = impl::scaled_t<Scale>;
 
 
-    static Value to_value(const type& what) {
+    template<typename OnError>
+    static impl::failure_result_t<OnError> encode_with(const type& what, OnError&&) {
         return Value(what.units);
     }
 
-    static ers::Result<type> from_value(const Value& value) {
-        return type {
-            .units = ERS_TRY(impl::to_scaled_units(value))
-        };
+    template<typename OnError>
+    static impl::failure_result_t<OnError> decode_with(const Value& value, OnError&& on_error) {
+        auto units = impl::decode_scaled_units(value);
+
+        if (!units)
+            return on_error(units.error());
+
+        return type { .units = *units };
     }
 };
 
 
 template<int Scale>
-struct flux::ext::value_traits<flux::impl::decimal_t<Scale>> {
+struct flux::ext::value_traits<flux::impl::decimal_t<Scale>> : value_codec<impl::decimal_t<Scale>, value_traits<impl::decimal_t<Scale>>> {
     using type = impl::decimal_t<Scale>;
 
 
-    static Value to_value(const type& what) {
-        return impl::to_decimal_value(what.units, Scale);
+    template<typename OnError>
+    static impl::failure_result_t<OnError> encode_with(const type& what, OnError&&) {
+        return impl::encode_decimal(what.units, Scale);
     }
 
-    static ers::Result<type> from_value(const Value& value) {
-        return type {
-            .units = ERS_TRY(impl::to_decimal_units(value, Scale))
-        };
+    template<typename OnError>
+    static impl::failure_result_t<OnError> decode_with(const Value& value, OnError&& on_error) {
+        auto number = impl::decode_numeric(value);
+
+        if (!number)
+            return on_error(impl::mismatch("decimal", value));
+
+        if (auto units = impl::maybe_i64(*number, Scale))
+            return type { .units = *units };
+
+        return on_error([&number] {
+            return impl::try_i64(*number, Scale).extract_error();
+        });
     }
 };
 

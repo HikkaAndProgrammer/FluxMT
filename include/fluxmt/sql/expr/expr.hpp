@@ -12,7 +12,7 @@
 #include <vector>
 
 // fluxmt
-#include <fluxmt/core/value_traits.hpp>
+#include <fluxmt/core/traits.hpp>
 #include <fluxmt/sql/expr/concepts.hpp>
 #include <fluxmt/sql/expr/factories.hpp>
 #include <fluxmt/sql/expr/fwd.hpp>
@@ -54,7 +54,7 @@ namespace flux::impl {
 
         template<IsExprValue T>
         Expr(T&& value) :
-            Expr(make_value(to_value(std::forward<T>(value)))) {
+            Expr(make_value(encode(std::forward<T>(value)))) {
         }
 
         template<IsExprSource T>
@@ -360,7 +360,7 @@ namespace flux::impl {
 
         template<typename T>
         auto param(T&& value) {
-            return retype<no_needs>(make_param(to_value(std::forward<T>(value))));
+            return retype<no_needs>(make_param(encode(std::forward<T>(value))));
         }
 
         template<typename... Args>
