@@ -11,6 +11,7 @@
 #include <fluxmt/drivers/psql/options.hpp>
 #include <fluxmt/drivers/psql/orm.hpp>
 #include <fluxmt/drivers/psql/params.hpp>
+#include <fluxmt/drivers/psql/result.hpp>
 #include <fluxmt/drivers/psql/tx.hpp>
 #include <fluxmt/executors.hpp>
 

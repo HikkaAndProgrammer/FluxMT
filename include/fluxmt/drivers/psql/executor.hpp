@@ -6,6 +6,7 @@
 
 // fluxmt
 #include <fluxmt/drivers/psql/backend.hpp>
+#include <fluxmt/drivers/psql/result.hpp>
 #include <fluxmt/query/executor.hpp>
 
 // export

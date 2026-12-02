@@ -26,6 +26,7 @@ namespace {
         flux::EReadError::TypeMismatch,
         flux::EReadError::OutOfRange,
         flux::EReadError::ShapeMismatch,
+        flux::EReadError::MalformedCell,
     };
 
     ers::Result<int> missing_column() {

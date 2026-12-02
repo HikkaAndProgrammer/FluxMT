@@ -11,6 +11,7 @@
 #include <fluxmt/drivers/sqlite/options.hpp>
 #include <fluxmt/drivers/sqlite/orm.hpp>
 #include <fluxmt/drivers/sqlite/params.hpp>
+#include <fluxmt/drivers/sqlite/result.hpp>
 #include <fluxmt/drivers/sqlite/transaction.hpp>
 #include <fluxmt/drivers/sqlite/tx.hpp>
 #include <fluxmt/executors.hpp>

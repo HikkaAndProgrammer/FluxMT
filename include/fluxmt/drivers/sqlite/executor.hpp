@@ -2,6 +2,7 @@
 
 // fluxmt
 #include <fluxmt/drivers/sqlite/backend.hpp>
+#include <fluxmt/drivers/sqlite/result.hpp>
 #include <fluxmt/drivers/sqlite/transaction.hpp>
 #include <fluxmt/query/executor.hpp>
 

@@ -7,6 +7,7 @@
 #include <fluxmt/core/numeric.hpp>
 #include <fluxmt/core/pool.hpp>
 #include <fluxmt/core/read/error_code.hpp>
+#include <fluxmt/core/result_traits.hpp>
 #include <fluxmt/core/text.hpp>
 #include <fluxmt/core/traits.hpp>
 #include <fluxmt/core/try_invoke.hpp>

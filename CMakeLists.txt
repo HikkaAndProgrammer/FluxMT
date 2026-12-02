@@ -276,6 +276,7 @@ if(FLUXMT_BUILD_PSQL)
     fluxmt_add_driver(psql
         SQL
         SOURCES
+            "src/fluxmt/drivers/psql/cell.cpp"
             "src/fluxmt/drivers/psql/connection.cpp"
             "src/fluxmt/drivers/psql/dialect.cpp"
             "src/fluxmt/drivers/psql/error.cpp"
@@ -284,6 +285,7 @@ if(FLUXMT_BUILD_PSQL)
             "src/fluxmt/drivers/psql/options.cpp"
             "src/fluxmt/drivers/psql/orm.cpp"
             "src/fluxmt/drivers/psql/params.cpp"
+            "src/fluxmt/drivers/psql/result.cpp"
     )
 
     target_link_libraries(fluxmt_psql PUBLIC fluxmt_shared)
@@ -331,6 +333,7 @@ if(FLUXMT_BUILD_VALKEY)
             "src/fluxmt/drivers/valkey/dialect.cpp"
             "src/fluxmt/drivers/valkey/error.cpp"
             "src/fluxmt/drivers/valkey/executor.cpp"
+            "src/fluxmt/drivers/valkey/read.cpp"
             "src/fluxmt/drivers/valkey/transaction.cpp"
     )
 

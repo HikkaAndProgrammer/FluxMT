@@ -105,25 +105,43 @@ namespace flux::impl {
 
 // Implementation --------------------------------------------------------------
 
+namespace flux::impl {
+    template<typename T>
+    struct throw_on_failure {
+        T operator()(IsFailure auto&& failure) const {
+            throw ers::make_conversion_error(failure().to_string());
+        }
+    };
+
+    template<typename T>
+    struct result_on_failure {
+        ers::Result<T> operator()(IsFailure auto&& failure) const {
+            return failure();
+        }
+    };
+
+    template<typename T>
+    struct none_on_failure {
+        ers::maybe<T> operator()(IsFailure auto&&) const {
+            return ers::none;
+        }
+    };
+}
+
+
 namespace flux::ext {
     template<typename T, typename Self>
     struct value_encoder {
         static Value encode(const T& what) requires impl::HasEncodeCore<Self, T> {
-            return Self::encode_with(what, [](impl::IsFailure auto&& failure) -> Value {
-                throw ers::make_conversion_error(failure().to_string());
-            });
+            return Self::encode_with(what, impl::throw_on_failure<Value> {});
         }
 
         static ers::Result<Value> try_encode(const T& what) requires impl::HasEncodeCore<Self, T> {
-            return Self::encode_with(what, [](impl::IsFailure auto&& failure) -> ers::Result<Value> {
-                return failure();
-            });
+            return Self::encode_with(what, impl::result_on_failure<Value> {});
         }
 
         static ers::maybe<Value> maybe_encode(const T& what) requires impl::HasEncodeCore<Self, T> {
-            return Self::encode_with(what, [](impl::IsFailure auto&&) -> ers::maybe<Value> {
-                return ers::none;
-            });
+            return Self::encode_with(what, impl::none_on_failure<Value> {});
         }
     };
 
@@ -131,21 +149,15 @@ namespace flux::ext {
     template<typename T, typename Self>
     struct value_decoder {
         static T decode(const Value& value) requires impl::HasDecodeCore<Self, T> {
-            return Self::decode_with(value, [](impl::IsFailure auto&& failure) -> T {
-                throw ers::make_conversion_error(failure().to_string());
-            });
+            return Self::decode_with(value, impl::throw_on_failure<T> {});
         }
 
         static ers::Result<T> try_decode(const Value& value) requires impl::HasDecodeCore<Self, T> {
-            return Self::decode_with(value, [](impl::IsFailure auto&& failure) -> ers::Result<T> {
-                return failure();
-            });
+            return Self::decode_with(value, impl::result_on_failure<T> {});
         }
 
         static ers::maybe<T> maybe_decode(const Value& value) requires impl::HasDecodeCore<Self, T> {
-            return Self::decode_with(value, [](impl::IsFailure auto&&) -> ers::maybe<T> {
-                return ers::none;
-            });
+            return Self::decode_with(value, impl::none_on_failure<T> {});
         }
     };
 

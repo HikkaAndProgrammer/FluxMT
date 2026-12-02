@@ -13,7 +13,8 @@
     X(NullValue, "NULL where a value is required") \
     X(TypeMismatch, "Value has a different type than requested") \
     X(OutOfRange, "Value does not fit the requested type") \
-    X(ShapeMismatch, "Result shape does not match the requested type")
+    X(ShapeMismatch, "Result shape does not match the requested type") \
+    X(MalformedCell, "Driver sent a cell that cannot be parsed")
 
 
 // Implementation --------------------------------------------------------------
