@@ -2,6 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 // std
+#include <map>
 #include <set>
 #include <string>
 #include <system_error>
@@ -10,6 +11,7 @@
 #include <vector>
 
 // ers
+#include <erslib/core/fwd.hpp>
 #include <erslib/core/type/maybe.hpp>
 #include <erslib/core/type/result.hpp>
 
@@ -106,6 +108,14 @@ FLUXMT_TEST_CASE("QueryResult read of a scalar reads one cell", "[core]") {
     CHECK(count.read<int>() == 42);
     CHECK(count.one<ers::maybe<int>>() == ers::maybe<int>(42));
     CHECK(count.read<std::vector<int>>() == std::vector<int> { 42 });
+}
+
+FLUXMT_TEST_CASE("QueryResult read of a string map is one row", "[core]") {
+    const result_type hash(test::fake_result { .columns = { "a", "b" }, .rows = { { integer(1), integer(2) } } });
+
+    CHECK(hash.read<std::map<std::string, int>>() == std::map<std::string, int> { { "a", 1 }, { "b", 2 } });
+    CHECK(hash.read<ers::StringMap<int>>().size() == 2);
+    CHECK(hash.all<std::vector<std::map<std::string, int>>>().size() == 1);
 }
 
 FLUXMT_TEST_CASE("QueryResult spells the shapes out", "[core]") {

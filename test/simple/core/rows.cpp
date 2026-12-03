@@ -3,12 +3,14 @@
 
 // std
 #include <cstddef>
+#include <map>
 #include <string>
 #include <tuple>
 #include <utility>
 #include <vector>
 
 // ers
+#include <erslib/core/fwd.hpp>
 #include <erslib/core/type/maybe.hpp>
 #include <erslib/core/type/result.hpp>
 
@@ -393,4 +395,34 @@ FLUXMT_TEST_CASE("a custom row reader wins over the aggregate one", "[core]") {
 
     REQUIRE(rows);
     CHECK((*rows)[0].degrees == 300.0 - 273.15);
+}
+
+
+// String maps -----------------------------------------------------------------
+
+FLUXMT_TEST_CASE("string map row reads every column by name", "[core]") {
+    const test::fake_result hash { .columns = { "a", "b" }, .rows = { { integer(1), integer(2) } } };
+
+    const auto rows = read_all<std::map<std::string, int>>(hash);
+
+    REQUIRE(rows);
+    CHECK((*rows)[0] == std::map<std::string, int>{ { "a", 1 }, { "b", 2 } });
+
+    const auto fast = read_all<ers::StringMap<int>>(hash);
+
+    REQUIRE(fast);
+    CHECK((*fast)[0].size() == 2);
+    CHECK((*fast)[0].at("b") == 2);
+}
+
+FLUXMT_TEST_CASE("string map row names a bad cell and refuses a duplicate column", "[core]") {
+    const test::fake_result wrong { .columns = { "a", "b" }, .rows = { { integer(1), "x"s } } };
+    const auto rows = read_all<std::map<std::string, int>>(wrong);
+
+    CHECK(code_of(rows) == flux::EReadError::TypeMismatch);
+    CHECK(rows.error().to_string().contains("column 'b'"));
+
+    const test::fake_result twice { .columns = { "a", "a" }, .rows = { { integer(1), integer(2) } } };
+
+    CHECK(code_of(read_all<std::map<std::string, int>>(twice)) == flux::EReadError::ShapeMismatch);
 }

@@ -22,8 +22,13 @@ namespace flux::impl {
     struct try_read_optional_fn {
         template<HasResultTraits R>
         ers::Result<ers::maybe<T>> operator()(const R& result) const {
-            auto state = ERS_TRY(try_prepare_row<T>(result));
             auto rows = static_cast<size_t>(ext::result_traits<R>::row_count(result));
+
+            if (rows == 0 && !columns_are_known(result))
+                return ers::maybe<T> {};
+
+
+            auto state = ERS_TRY(try_prepare_row<T>(result));
 
             if (rows == 0)
                 return ers::maybe<T> {};
@@ -34,6 +39,7 @@ namespace flux::impl {
             }
 
             auto item = ERS_TRY(try_read_row<T>(result, 0, state));
+
             return ers::maybe<T>(std::move(item));
         }
     };

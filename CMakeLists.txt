@@ -334,6 +334,7 @@ if(FLUXMT_BUILD_VALKEY)
             "src/fluxmt/drivers/valkey/error.cpp"
             "src/fluxmt/drivers/valkey/executor.cpp"
             "src/fluxmt/drivers/valkey/read.cpp"
+            "src/fluxmt/drivers/valkey/reply.cpp"
             "src/fluxmt/drivers/valkey/transaction.cpp"
     )
 

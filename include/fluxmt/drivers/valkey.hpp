@@ -11,6 +11,7 @@
 #include <fluxmt/drivers/valkey/executor.hpp>
 #include <fluxmt/drivers/valkey/options.hpp>
 #include <fluxmt/drivers/valkey/read.hpp>
+#include <fluxmt/drivers/valkey/reply.hpp>
 #include <fluxmt/drivers/valkey/transaction.hpp>
 #include <fluxmt/drivers/valkey/tx.hpp>
 #include <fluxmt/executors.hpp>
@@ -41,17 +42,10 @@ namespace flux::valkey {
     using impl::valkey::try_read_scalar;
     using impl::valkey::maybe_read_scalar;
 
-    using impl::valkey::read_list;
-    using impl::valkey::try_read_list;
-    using impl::valkey::maybe_read_list;
-
-    using impl::valkey::read_tuple;
-    using impl::valkey::try_read_tuple;
-    using impl::valkey::maybe_read_tuple;
-
-    using impl::valkey::read_hash;
-    using impl::valkey::try_read_hash;
-    using impl::valkey::maybe_read_hash;
+    using impl::valkey::EReplyShape;
+    using impl::valkey::reply_t;
+    using impl::valkey::make_reply;
+    using impl::valkey::with_shape;
 
     using impl::valkey::command_dialect;
     using impl::valkey::dialect;

@@ -13,7 +13,7 @@
 namespace {
     inline constexpr std::string_view value_type_names[] = {
         "null", "bool", "i64", "u64", "f64", "string", "bytes",
-        "date", "timestamp", "uuid", "array", "custom",
+        "date", "timestamp", "uuid", "array", "map", "custom",
     };
 
     static_assert(std::size(value_type_names) == std::variant_size_v<flux::Value::storage_t>,

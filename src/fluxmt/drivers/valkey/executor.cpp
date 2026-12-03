@@ -28,8 +28,10 @@ std::vector<flux::Value> flux::impl::valkey::to_argv(const statement_t& statemen
             size_t index = 0;
             const auto [ptr, ec] = std::from_chars(token.data() + 1, token.data() + token.size(), index);
 
-            if (ec != std::errc {} || ptr != token.data() + token.size() || index == 0 || index > statement.params.size())
-                throw std::invalid_argument(std::format("'{}' does not name a parameter", token));
+            if (ec != std::errc {} || ptr != token.data() + token.size() || index == 0 || index > statement.params.size()) {
+                throw std::invalid_argument(std::format("'{}' does not name a parameter",
+                    token));
+            }
 
             out.push_back(statement.params[index - 1]);
         } else {
@@ -43,6 +45,12 @@ std::vector<flux::Value> flux::impl::valkey::to_argv(const statement_t& statemen
     return out;
 }
 
-flux::Value flux::impl::valkey::execute(transaction_base& tx, const statement_t& statement) {
-    return tx.exec(to_argv(statement));
+flux::impl::valkey::reply_t flux::impl::valkey::execute(transaction_base& tx, const statement_t& statement) {
+    auto argv = to_argv(statement);
+    std::string_view name;
+
+    if (const auto* text = argv.front().get_if<std::string>())
+        name = *text;
+
+    return make_reply(tx.exec(argv), name);
 }

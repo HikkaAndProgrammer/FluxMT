@@ -2,15 +2,9 @@
 
 // std
 #include <concepts>
-#include <cstddef>
-#include <format>
-#include <map>
-#include <optional>
 #include <string>
-#include <tuple>
 #include <type_traits>
 #include <utility>
-#include <vector>
 
 // ers
 #include <erslib/core/type/diagnostic.hpp>
@@ -38,7 +32,7 @@ namespace flux::impl::valkey {
         Bytes,
     };
 
-    
+
     FLUXMT_EXPORT decoded_t<Value> parse_reply_text(EReplyText kind, const Value& reply);
 
 
@@ -79,16 +73,10 @@ namespace flux::impl::valkey {
     struct is_maybe<ers::maybe<T>> : std::true_type {
         using value_type = T;
     };
-
-
-    template<typename... Ts>
-    struct type_list {};
 }
 
 
 // Implementation --------------------------------------------------------------
-
-// Scalar
 
 namespace flux::impl::valkey {
     template<typename T, typename OnError>
@@ -135,135 +123,6 @@ namespace flux::impl::valkey {
 }
 
 
-// List
-
-namespace flux::impl::valkey {
-    template<typename T, typename OnError>
-    failure_result_t<OnError> read_list_with(const Value& reply, OnError&& on_error) {
-        const auto* items = reply.get_if<value_array_t>();
-
-        if (!items)
-            return on_error(mismatch("array", reply));
-
-
-        std::vector<T> out;
-        out.reserve(items->size());
-
-        for (size_t i = 0; i < items->size(); ++i) {
-            auto item = read_scalar_with<T>((*items)[i], none_on_failure<T> {});
-
-            if (!item) {
-                return on_error([&] {
-                    return read_scalar_with<T>((*items)[i], result_on_failure<T> {}).extract_error()
-                        .wrap(std::format("element {}", i));
-                });
-            }
-
-            out.push_back(std::move(*item));
-        }
-
-        return out;
-    }
-}
-
-
-// Tuple
-
-namespace flux::impl::valkey {
-    template<typename... Ts, size_t... I, typename OnError>
-    failure_result_t<OnError> read_tuple_items(
-        const value_array_t& items, type_list<Ts...>, std::index_sequence<I...>, OnError&& on_error) {
-        std::tuple<ers::maybe<Ts>...> parts {
-            read_scalar_with<Ts>(items[I], none_on_failure<Ts> {})...
-        };
-
-        size_t failed = items.size();
-        ((!std::get<I>(parts) && failed == items.size() ? void(failed = I) : void()), ...);
-
-        if (failed != items.size()) {
-            return on_error([&]() -> ers::Diagnostic {
-                std::optional<ers::Diagnostic> error;
-
-                ((failed == I
-                    ? void(error.emplace(read_scalar_with<Ts>(items[I], result_on_failure<Ts> {}).extract_error()
-                        .wrap(std::format("element {}", I))))
-                    : void()), ...);
-
-                return std::move(*error);
-            });
-        }
-
-        return std::tuple<Ts...>(std::move(*std::get<I>(parts))...);
-    }
-
-    template<typename... Ts, typename OnError>
-    failure_result_t<OnError> read_tuple_with(const Value& reply, OnError&& on_error) {
-        const auto* items = reply.get_if<value_array_t>();
-
-        if (!items)
-            return on_error(mismatch("array", reply));
-
-        if (items->size() != sizeof...(Ts)) {
-            return on_error([&] {
-                return ers::make_error(EReadError::ShapeMismatch, "wanted {} elements, got {}",
-                    sizeof...(Ts), items->size());
-            });
-        }
-
-        return read_tuple_items(*items, type_list<Ts...> {}, std::index_sequence_for<Ts...> {}, on_error);
-    }
-}
-
-
-// Hash
-
-namespace flux::impl::valkey {
-    template<typename V, typename OnError>
-    failure_result_t<OnError> read_hash_with(const Value& reply, OnError&& on_error) {
-        const auto* items = reply.get_if<value_array_t>();
-
-        if (!items)
-            return on_error(mismatch("array", reply));
-
-        if (items->size() % 2 != 0) {
-            return on_error([&] {
-                return ers::make_error(EReadError::ShapeMismatch, "wanted key and value pairs, got {} elements",
-                    items->size());
-            });
-        }
-
-
-        std::map<std::string, V> out;
-
-        for (size_t i = 0; i < items->size(); i += 2) {
-            auto key = read_scalar_with<std::string>((*items)[i], none_on_failure<std::string> {});
-
-            if (!key) {
-                return on_error([&] {
-                    return read_scalar_with<std::string>((*items)[i], result_on_failure<std::string> {})
-                        .extract_error()
-                        .wrap(std::format("key {}", i / 2));
-                });
-            }
-
-            auto value = read_scalar_with<V>((*items)[i + 1], none_on_failure<V> {});
-
-            if (!value) {
-                return on_error([&] {
-                    return read_scalar_with<V>((*items)[i + 1], result_on_failure<V> {})
-                        .extract_error()
-                        .wrap(std::format("field '{}'", *key));
-                });
-            }
-
-            out.insert_or_assign(std::move(*key), std::move(*value));
-        }
-
-        return out;
-    }
-}
-
-
 // Public forms
 
 namespace flux::impl::valkey {
@@ -280,53 +139,5 @@ namespace flux::impl::valkey {
     template<typename T>
     ers::maybe<T> maybe_read_scalar(const Value& reply) {
         return read_scalar_with<T>(reply, none_on_failure<T> {});
-    }
-
-
-    template<typename T>
-    std::vector<T> read_list(const Value& reply) {
-        return read_list_with<T>(reply, throw_on_failure<std::vector<T>> {});
-    }
-
-    template<typename T>
-    ers::Result<std::vector<T>> try_read_list(const Value& reply) {
-        return read_list_with<T>(reply, result_on_failure<std::vector<T>> {});
-    }
-
-    template<typename T>
-    ers::maybe<std::vector<T>> maybe_read_list(const Value& reply) {
-        return read_list_with<T>(reply, none_on_failure<std::vector<T>> {});
-    }
-
-
-    template<typename... Ts>
-    std::tuple<Ts...> read_tuple(const Value& reply) {
-        return read_tuple_with<Ts...>(reply, throw_on_failure<std::tuple<Ts...>> {});
-    }
-
-    template<typename... Ts>
-    ers::Result<std::tuple<Ts...>> try_read_tuple(const Value& reply) {
-        return read_tuple_with<Ts...>(reply, result_on_failure<std::tuple<Ts...>> {});
-    }
-
-    template<typename... Ts>
-    ers::maybe<std::tuple<Ts...>> maybe_read_tuple(const Value& reply) {
-        return read_tuple_with<Ts...>(reply, none_on_failure<std::tuple<Ts...>> {});
-    }
-
-
-    template<typename V>
-    std::map<std::string, V> read_hash(const Value& reply) {
-        return read_hash_with<V>(reply, throw_on_failure<std::map<std::string, V>> {});
-    }
-
-    template<typename V>
-    ers::Result<std::map<std::string, V>> try_read_hash(const Value& reply) {
-        return read_hash_with<V>(reply, result_on_failure<std::map<std::string, V>> {});
-    }
-
-    template<typename V>
-    ers::maybe<std::map<std::string, V>> maybe_read_hash(const Value& reply) {
-        return read_hash_with<V>(reply, none_on_failure<std::map<std::string, V>> {});
     }
 }

@@ -3,6 +3,7 @@
 // std
 #include <concepts>
 #include <format>
+#include <stdexcept>
 #include <type_traits>
 
 // ers
@@ -79,7 +80,9 @@ std::string flux::impl::psql::to_text(const Value& value) {
             }
 
             return out += "}";
-        } else if constexpr (std::same_as<T, custom_value_t>)
+        } else if constexpr (std::same_as<T, value_map_t>)
+            throw std::invalid_argument("PostgreSQL has no map type, send json or jsonb text instead");
+        else if constexpr (std::same_as<T, custom_value_t>)
             return v.text;
 
         std::unreachable();

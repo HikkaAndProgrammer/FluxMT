@@ -92,6 +92,7 @@ A command of a Valkey target is a line of words, `SET $1 $2`, and each `$N` is o
 | bytes                              | yes (`bytea`)                        | yes (blob)                         | yes                                  |
 | timestamp, date, uuid              | as ISO text, the server casts        | stored as text                     | as ISO text                          |
 | array (`value_array_t`)            | as one `{...}` text parameter        | `std::invalid_argument`, use `ANY` | `std::invalid_argument`              |
+| map (`value_map_t`)                 | `std::invalid_argument`, send jsonb  | `std::invalid_argument`            | `std::invalid_argument`              |
 | custom (`custom_value_t`)          | its text                             | text                               | its text                             |
 | Parameter types sent to the server | untyped text                         | typed binding                      | bulk strings                         |
 

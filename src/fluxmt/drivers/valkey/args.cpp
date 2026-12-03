@@ -35,6 +35,8 @@ std::string flux::impl::valkey::to_arg(const Value& value) {
             return ers::to_string(v);
         else if constexpr (std::same_as<T, value_array_t>)
             throw std::invalid_argument("a Valkey argument cannot be an array");
+        else if constexpr (std::same_as<T, value_map_t>)
+            throw std::invalid_argument("a Valkey argument cannot be a map");
         else if constexpr (std::same_as<T, custom_value_t>)
             return v.text;
 

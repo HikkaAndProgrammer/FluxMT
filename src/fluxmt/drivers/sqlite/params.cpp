@@ -58,6 +58,8 @@ void flux::impl::sqlite::bind(sqlite3_stmt* stmt, int index, const Value& value)
             return bind_text(stmt, index, ers::to_string(v));
         else if constexpr (std::same_as<T, value_array_t>)
             throw std::invalid_argument("SQLite has not array type");
+        else if constexpr (std::same_as<T, value_map_t>)
+            throw std::invalid_argument("SQLite has no map type");
         else if constexpr (std::same_as<T, custom_value_t>)
             return bind_text(stmt, index, v.text);
 

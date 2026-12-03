@@ -34,9 +34,13 @@ namespace flux::impl {
 
         template<HasResultTraits R>
         ers::Result<T> operator()(const R& result) const {
-            auto state = ERS_TRY(try_prepare_row<element>(result));
             auto rows = static_cast<size_t>(ext::result_traits<R>::row_count(result));
 
+            if (rows == 0 && !columns_are_known(result))
+                return T {};
+
+
+            auto state = ERS_TRY(try_prepare_row<element>(result));
             T out;
 
             if constexpr (requires { out.reserve(rows); })

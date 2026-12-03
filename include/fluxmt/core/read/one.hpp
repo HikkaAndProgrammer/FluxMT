@@ -20,8 +20,13 @@ namespace flux::impl {
     struct try_read_one_fn {
         template<HasResultTraits R>
         ers::Result<T> operator()(const R& result) const {
-            auto state = ERS_TRY(try_prepare_row<T>(result));
             auto rows = static_cast<size_t>(ext::result_traits<R>::row_count(result));
+
+            if (rows == 0 && !columns_are_known(result))
+                return ers::make_error(EReadError::NoRows, "wanted one row, got none");
+
+
+            auto state = ERS_TRY(try_prepare_row<T>(result));
 
             if (rows == 0)
                 return ers::make_error(EReadError::NoRows, "wanted one row, got none");

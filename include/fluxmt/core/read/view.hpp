@@ -8,6 +8,7 @@
 #include <utility>
 
 // ers
+#include <erslib/core/type/maybe.hpp>
 #include <erslib/core/type/result.hpp>
 
 // fluxmt
@@ -21,11 +22,11 @@ namespace flux::impl {
     template<typename T, typename Holder, bool Try>
     struct row_at_fn {
         Holder holder;
-        row_state_t<T> state;
+        ers::maybe<row_state_t<T>> state;
 
 
         auto operator()(size_t row) const {
-            auto item = try_read_row<T>(*holder, row, state);
+            auto item = try_read_row<T>(*holder, row, *state);
 
             if constexpr (Try)
                 return item;
@@ -52,11 +53,19 @@ namespace flux::impl {
         const auto& result = *holder;
         using R = std::remove_cvref_t<decltype(result)>;
 
-        auto state = ERS_TRY(try_prepare_row<T>(result));
         auto rows = static_cast<size_t>(ext::result_traits<R>::row_count(result));
+        ers::maybe<row_state_t<T>> state;
 
-        return row_view_t<T, Holder, Try>(std::views::iota(size_t { 0 }, rows),
-            row_at_fn<T, Holder, Try> { std::move(holder), std::move(state) });
+        if (rows != 0 || columns_are_known(result))
+            state = ERS_TRY(try_prepare_row<T>(result));
+
+        return row_view_t<T, Holder, Try>(
+            std::views::iota(size_t { 0 }, rows),
+            row_at_fn<T, Holder, Try> {
+                std::move(holder),
+                std::move(state)
+            }
+        );
     }
 
     template<HasRowReader T, bool Try, HasResultTraits R>

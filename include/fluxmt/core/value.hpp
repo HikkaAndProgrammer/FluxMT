@@ -10,6 +10,7 @@
 #include <vector>
 
 // ers
+#include <erslib/core/fwd.hpp>
 #include <erslib/core/type/general.hpp>
 #include <erslib/core/type/time.hpp>
 #include <erslib/core/type/uuid.hpp>
@@ -25,6 +26,7 @@ namespace flux::impl {
 
     using value_bytes_t = std::vector<std::byte>;
     using value_array_t = std::vector<Value>;
+    using value_map_t = ers::StringMap<Value>;
 
 
     struct custom_value_t {
@@ -49,6 +51,7 @@ namespace flux::impl {
             ers::timestamp_t,
             ers::uuid,
             value_array_t,
+            value_map_t,
             custom_value_t
         >;
 
@@ -96,5 +99,6 @@ namespace flux {
     using impl::Value;
     using impl::custom_value_t;
     using impl::value_array_t;
+    using impl::value_map_t;
     using impl::value_bytes_t;
 }

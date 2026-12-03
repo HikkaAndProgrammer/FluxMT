@@ -9,6 +9,7 @@
 // fluxmt
 #include <fluxmt/core/traits.hpp>
 #include <fluxmt/drivers/valkey/backend.hpp>
+#include <fluxmt/drivers/valkey/reply.hpp>
 #include <fluxmt/drivers/valkey/transaction.hpp>
 #include <fluxmt/query/executor.hpp>
 #include <fluxmt/query/statement.hpp>
@@ -19,14 +20,14 @@
 
 namespace flux::impl::valkey {
     FLUXMT_EXPORT std::vector<Value> to_argv(const statement_t& statement);
-    FLUXMT_EXPORT Value execute(transaction_base& tx, const statement_t& statement);
+    FLUXMT_EXPORT reply_t execute(transaction_base& tx, const statement_t& statement);
 }
 
 
 template<std::derived_from<flux::impl::valkey::transaction_base> NativeTx>
 struct flux::ext::executor_traits<NativeTx> {
     using backend = impl::valkey::backend;
-    using result = Value;
+    using result = impl::valkey::reply_t;
 
     static result exec(NativeTx& tx, const impl::statement_t& statement) {
         return impl::valkey::execute(tx, statement);

@@ -15,6 +15,7 @@
 #include <fluxmt/core/read/one.hpp>
 #include <fluxmt/core/read/optional.hpp>
 #include <fluxmt/core/read/row.hpp>
+#include <fluxmt/core/read/rows/map.hpp>
 #include <fluxmt/core/read/view.hpp>
 #include <fluxmt/core/result_traits.hpp>
 #include <fluxmt/core/value.hpp>
@@ -41,6 +42,7 @@ namespace flux::impl {
     template<typename T>
     concept IsReadContainer = IsRowContainer<T>
         && !maybe_row<T>::present
+        && !IsStringMap<T>
         && !std::convertible_to<T, std::string_view>
         && !std::same_as<T, value_bytes_t>;
 
@@ -180,6 +182,17 @@ struct flux::ext::result_traits<flux::impl::QueryResult<R>> {
 
     static ers::Result<Value> cell(const type& result, size_t row, size_t column) {
         return inner::cell(result.native(), row, column);
+    }
+
+
+    template<typename T>
+        requires impl::HasCellDecoder<R, T>
+    static ers::Result<T> try_decode_cell(const type& result, size_t row, size_t column) {
+        return inner::template try_decode_cell<T>(result.native(), row, column);
+    }
+
+    static bool columns_known(const type& result) requires impl::HasKnownColumns<R> {
+        return inner::columns_known(result.native());
     }
 };
 

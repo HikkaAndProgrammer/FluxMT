@@ -26,6 +26,11 @@ using std::string_literals::operator ""s;
 namespace {
     namespace vk = flux::valkey;
     using Sandbox = test::live::Sandbox;
+
+    struct pair_t {
+        int a;
+        int b;
+    };
 }
 
 
@@ -51,7 +56,7 @@ FLUXMT_TEST_CASE("valkey live: a missing key is nil", "[valkey]") {
     CHECK_FALSE(vk::read_scalar<ers::maybe<std::string>>(sb.run({ "GET", sb.key("missing") })));
 }
 
-FLUXMT_TEST_CASE("valkey live: lists and hashes read into containers", "[valkey]") {
+FLUXMT_TEST_CASE("valkey live: lists and hashes read through with_query", "[valkey]") {
     Sandbox sb;
     const auto list = sb.key("list");
     const auto hash = sb.key("hash");
@@ -59,8 +64,18 @@ FLUXMT_TEST_CASE("valkey live: lists and hashes read into containers", "[valkey]
     sb.run({ "RPUSH", list, 1, 2, 3 });
     sb.run({ "HSET", hash, "a", 1, "b", 2 });
 
-    CHECK(vk::read_list<int>(sb.run({ "LRANGE", list, 0, -1 })) == std::vector<int>{ 1, 2, 3 });
-    CHECK(vk::read_hash<int>(sb.run({ "HGETALL", hash })) == std::map<std::string, int>{ { "a", 1 }, { "b", 2 } });
+    CHECK(flux::with_query(sb.db(), vk::command("LRANGE", list, 0, -1)).read<std::vector<int>>()
+        == std::vector<int>{ 1, 2, 3 });
+
+    CHECK(flux::with_query(sb.db(), vk::command("HGETALL", hash)).read<std::map<std::string, int>>()
+        == std::map<std::string, int>{ { "a", 1 }, { "b", 2 } });
+
+    const auto both = flux::with_query(sb.db(), vk::command("HGETALL", hash)).read<pair_t>();
+
+    CHECK(both.a == 1);
+    CHECK(both.b == 2);
+
+    CHECK_FALSE(flux::with_query(sb.db(), vk::command("HGETALL", sb.key("none"))).read<ers::maybe<pair_t>>());
 }
 
 FLUXMT_TEST_CASE("valkey live: a scan reply reads as a cursor and its keys", "[valkey]") {
@@ -69,8 +84,8 @@ FLUXMT_TEST_CASE("valkey live: a scan reply reads as a cursor and its keys", "[v
     sb.run({ "SET", sb.key("a"), 1 });
     sb.run({ "SET", sb.key("b"), 2 });
 
-    const auto scan = vk::try_read_tuple<ers::u64, std::vector<std::string>>(
-        sb.run({ "SCAN", 0, "MATCH", sb.key("*"), "COUNT", 1000 }));
+    const auto reply = flux::with_query(sb.db(), vk::command("SCAN", 0, "MATCH", sb.key("*"), "COUNT", 1000));
+    const auto scan = reply.try_read<std::tuple<ers::u64, std::vector<std::string>>>();
 
     REQUIRE(scan);
 

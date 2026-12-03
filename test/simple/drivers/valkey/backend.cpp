@@ -21,7 +21,7 @@ static_assert(!flux::SupportsFeature<backend, flux::EFeature::Returning>);
 
 static_assert(flux::impl::IsExecutor<flux::valkey::session>);
 static_assert(flux::impl::IsExecutor<flux::valkey::transaction>);
-static_assert(std::same_as<flux::impl::default_result_t<backend>, flux::QueryResult<flux::Value>>);
+static_assert(std::same_as<flux::impl::default_result_t<backend>, flux::QueryResult<flux::valkey::reply_t>>);
 
 
 FLUXMT_TEST_CASE("valkey backend traits", "[valkey]") {

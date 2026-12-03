@@ -26,6 +26,17 @@ namespace flux::ext {
 // Details ---------------------------------------------------------------------
 
 namespace flux::impl {
+    template<typename R, typename T>
+    concept HasCellDecoder = requires(const R& result, size_t row, size_t column) {
+        ext::result_traits<R>::template try_decode_cell<T>(result, row, column);
+    };
+
+    template<typename R>
+    concept HasKnownColumns = requires(const R& result) {
+        ext::result_traits<R>::columns_known(result);
+    };
+
+
     template<typename R>
     concept HasResultTraits = requires(const R& result, size_t row, size_t column) {
         { ext::result_traits<R>::row_count(result) } -> std::convertible_to<size_t>;
@@ -40,7 +51,7 @@ namespace flux::impl {
 
 namespace flux::impl {
     template<HasResultTraits R>
-    ers::Result<Value> try_cell(const R& result, size_t row, size_t column) {
+    ers::Status try_check_cell(const R& result, size_t row, size_t column) {
         using traits = ext::result_traits<R>;
 
         if (auto rows = static_cast<size_t>(traits::row_count(result)); row >= rows) {
@@ -53,20 +64,47 @@ namespace flux::impl {
                 column, columns);
         }
 
-        return traits::cell(result, row, column);
+        return ers::ok;
+    }
+
+    template<HasResultTraits R>
+    ers::Result<Value> try_cell(const R& result, size_t row, size_t column) {
+        if (auto checked = try_check_cell(result, row, column); !checked)
+            return std::move(checked).extract_error();
+
+        return ext::result_traits<R>::cell(result, row, column);
     }
 
     template<HasDecoder T, HasResultTraits R>
     ers::Result<T> try_read_cell(const R& result, size_t row, size_t column) {
-        auto cell = ERS_TRY(try_cell(result, row, column));
+        using traits = ext::result_traits<R>;
 
-        return try_decode<T>(cell).context("column '{}'",
-            std::string_view(ext::result_traits<R>::column_name(result, column)));
+        if (auto checked = try_check_cell(result, row, column); !checked)
+            return std::move(checked).extract_error();
+
+        const std::string_view name = traits::column_name(result, column);
+
+        if constexpr (HasCellDecoder<R, T>) {
+            return traits::template try_decode_cell<T>(result, row, column).context("column '{}'", name);
+        } else {
+            auto cell = ERS_TRY(traits::cell(result, row, column));
+
+            return try_decode<T>(cell).context("column '{}'", name);
+        }
     }
 
     template<HasDecoder T, HasResultTraits R>
     T read_cell(const R& result, size_t row, size_t column) {
         return try_read_cell<T>(result, row, column).or_throw();
+    }
+
+
+    template<HasResultTraits R>
+    bool columns_are_known(const R& result) {
+        if constexpr (HasKnownColumns<R>)
+            return ext::result_traits<R>::columns_known(result);
+        else
+            return true;
     }
 }
 
