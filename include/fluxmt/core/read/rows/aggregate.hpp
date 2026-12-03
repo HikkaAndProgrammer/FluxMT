@@ -13,6 +13,7 @@
 #include <vector>
 
 // ers
+#include <erslib/core/meta.hpp>
 #include <erslib/core/type/diagnostic.hpp>
 #include <erslib/core/type/result.hpp>
 
@@ -87,14 +88,14 @@ struct flux::ext::row_reader<T> {
 
         if (!missing.empty()) {
             return ers::make_error(EReadError::ColumnMissing, "{} needs columns {}, result has {}",
-                impl::type_label<T>, missing, have);
+                ers::meta::type_label_v<T>, missing, have);
         }
 
         if constexpr (!impl::allows_extra<T>) {
             for (size_t i = 0; i < columns; ++i) {
                 if (!mapped[i]) {
                     return ers::make_error(EReadError::ShapeMismatch, "column '{}' has no member in {}",
-                        have[i], impl::type_label<T>);
+                        have[i], ers::meta::type_label_v<T>);
                 }
             }
         }
@@ -109,7 +110,7 @@ struct flux::ext::row_reader<T> {
 
         template for (constexpr auto m : impl::column_list<T>) {
             if (index.at[slot] != impl::no_column) {
-                auto value = impl::try_read_cell<impl::member_type<m>>(result, row, index.at[slot]);
+                auto value = impl::try_read_cell<ers::meta::member_type_t<m>>(result, row, index.at[slot]);
 
                 if (!value)
                     return std::move(value).extract_error();

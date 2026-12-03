@@ -6,6 +6,7 @@
 #include <vector>
 
 // ers
+#include <erslib/core/meta.hpp>
 #include <erslib/core/type/fixed_string.hpp>
 
 
@@ -39,30 +40,15 @@ namespace flux::impl {
     concept IsColumnAnnotation = requires { T::is_column; };
 
 
-    consteval bool has_annotation(std::meta::info what, std::meta::info type) {
-        for (const auto it : std::meta::annotations_of(what)) {
-            if (std::meta::remove_cv(std::meta::type_of(it)) == type)
-                return true;
-        }
-
-        return false;
-    }
-
-    consteval void collect_members(std::vector<std::meta::info>& out, std::meta::info type) {
-        for (const auto base : std::meta::bases_of(type, std::meta::access_context::current())) {
-            collect_members(out, std::meta::type_of(base));
-        }
-
-        for (const auto member : std::meta::nonstatic_data_members_of(type, std::meta::access_context::current())) {
-            if (!has_annotation(member, ^^skip_t))
-                out.push_back(member);
-        }
-    }
-
     template<typename T>
     consteval std::vector<std::meta::info> columns() {
         std::vector<std::meta::info> out;
-        collect_members(out, ^^T);
+
+        for (const auto member : ers::meta::members_v<T>) {
+            if (!ers::meta::has_attribute(member, ^^skip_t))
+                out.push_back(member);
+        }
+
         return out;
     }
 }
@@ -78,16 +64,10 @@ namespace flux::impl {
     constexpr size_t column_count = column_list<T>.size();
 
     template<typename T>
-    constexpr bool allows_extra = has_annotation(^^T, ^^allow_extra_t);
+    constexpr bool allows_extra = ers::meta::has_attribute(^^T, ^^allow_extra_t);
 
     template<std::meta::info M>
-    constexpr bool allows_missing = has_annotation(M, ^^allow_missing_t);
-
-    template<typename T>
-    constexpr std::string_view type_label = std::define_static_string(std::meta::display_string_of(^^T));
-
-    template<std::meta::info M>
-    using member_type = typename [:std::meta::dealias(std::meta::remove_cv(std::meta::type_of(M))):];
+    constexpr bool allows_missing = ers::meta::has_attribute(M, ^^allow_missing_t);
 
     template<std::meta::info M>
     consteval std::string_view resolve_column_name() {
@@ -98,7 +78,7 @@ namespace flux::impl {
                 return entry::name;
         }
 
-        return std::define_static_string(std::meta::identifier_of(M));
+        return ers::meta::name_v<M>;
     }
 
     template<std::meta::info M>
