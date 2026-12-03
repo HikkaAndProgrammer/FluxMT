@@ -15,7 +15,6 @@
 
 // fluxmt
 #include <fluxmt/core.hpp>
-#include <fluxmt/readers.hpp>
 
 // test
 #include "support/fake_result.hpp"
@@ -67,7 +66,7 @@ namespace {
 
 // read_one --------------------------------------------------------------------
 
-FLUXMT_TEST_CASE("read_one returns the only row", "[readers]") {
+FLUXMT_TEST_CASE("read_one returns the only row", "[core]") {
     const auto item = flux::read_one<product_t>(single());
 
     CHECK(item.id == 1);
@@ -79,7 +78,7 @@ FLUXMT_TEST_CASE("read_one returns the only row", "[readers]") {
     CHECK(std::get<0>(*tuple) == 1);
 }
 
-FLUXMT_TEST_CASE("read_one reports no rows and too many rows", "[readers]") {
+FLUXMT_TEST_CASE("read_one reports no rows and too many rows", "[core]") {
     CHECK(code_of(flux::try_read_one<product_t>(empty())) == flux::EReadError::NoRows);
     CHECK(code_of(flux::try_read_one<product_t>(pair_of_rows())) == flux::EReadError::TooManyRows);
 
@@ -87,14 +86,14 @@ FLUXMT_TEST_CASE("read_one reports no rows and too many rows", "[readers]") {
     CHECK_THROWS(flux::read_one<product_t>(pair_of_rows()));
 }
 
-FLUXMT_TEST_CASE("read_one reports a shape error before it looks at the rows", "[readers]") {
+FLUXMT_TEST_CASE("read_one reports a shape error before it looks at the rows", "[core]") {
     CHECK(code_of(flux::try_read_one<product_t>(wrong_shape())) == flux::EReadError::ColumnMissing);
 
     const test::fake_result no_rows { .columns = { "id" }, .rows = {} };
     CHECK(code_of(flux::try_read_one<product_t>(no_rows)) == flux::EReadError::ColumnMissing);
 }
 
-FLUXMT_TEST_CASE("read_one reads a scalar", "[readers]") {
+FLUXMT_TEST_CASE("read_one reads a scalar", "[core]") {
     const test::fake_result count { .columns = { "count" }, .rows = { { integer(42) } } };
 
     CHECK(flux::read_one<int>(count) == 42);
@@ -104,7 +103,7 @@ FLUXMT_TEST_CASE("read_one reads a scalar", "[readers]") {
 
 // read_optional ---------------------------------------------------------------
 
-FLUXMT_TEST_CASE("read_optional returns none, or the only row", "[readers]") {
+FLUXMT_TEST_CASE("read_optional returns none, or the only row", "[core]") {
     CHECK_FALSE(flux::read_optional<product_t>(empty()));
 
     const auto item = flux::read_optional<product_t>(single());
@@ -113,14 +112,14 @@ FLUXMT_TEST_CASE("read_optional returns none, or the only row", "[readers]") {
     CHECK(item->name == "ann");
 }
 
-FLUXMT_TEST_CASE("read_optional reports too many rows and shape errors", "[readers]") {
+FLUXMT_TEST_CASE("read_optional reports too many rows and shape errors", "[core]") {
     CHECK(code_of(flux::try_read_optional<product_t>(pair_of_rows())) == flux::EReadError::TooManyRows);
     CHECK(code_of(flux::try_read_optional<product_t>(wrong_shape())) == flux::EReadError::ColumnMissing);
 
     CHECK_THROWS(flux::read_optional<product_t>(pair_of_rows()));
 }
 
-FLUXMT_TEST_CASE("read_optional does not confuse no row with a NULL cell", "[readers]") {
+FLUXMT_TEST_CASE("read_optional does not confuse no row with a NULL cell", "[core]") {
     const test::fake_result null_cell { .columns = { "n" }, .rows = { { flux::Value() } } };
 
     const auto item = flux::read_optional<ers::maybe<int>>(null_cell);
@@ -132,7 +131,7 @@ FLUXMT_TEST_CASE("read_optional does not confuse no row with a NULL cell", "[rea
 
 // read_all --------------------------------------------------------------------
 
-FLUXMT_TEST_CASE("read_all fills a container", "[readers]") {
+FLUXMT_TEST_CASE("read_all fills a container", "[core]") {
     const auto items = flux::read_all<std::vector<product_t>>(pair_of_rows());
 
     REQUIRE(items.size() == 2);
@@ -142,7 +141,7 @@ FLUXMT_TEST_CASE("read_all fills a container", "[readers]") {
     CHECK(flux::read_all<std::vector<product_t>>(empty()).empty());
 }
 
-FLUXMT_TEST_CASE("read_all works with other containers and element shapes", "[readers]") {
+FLUXMT_TEST_CASE("read_all works with other containers and element shapes", "[core]") {
     const auto queue = flux::read_all<std::deque<product_t>>(pair_of_rows());
     CHECK(queue.size() == 2);
 
@@ -162,7 +161,7 @@ FLUXMT_TEST_CASE("read_all works with other containers and element shapes", "[re
     CHECK(rows.size() == 2);
 }
 
-FLUXMT_TEST_CASE("read_all names the row that failed", "[readers]") {
+FLUXMT_TEST_CASE("read_all names the row that failed", "[core]") {
     const auto items = flux::try_read_all<std::vector<product_t>>(broken_second_row());
 
     REQUIRE_FALSE(items);
@@ -176,7 +175,7 @@ FLUXMT_TEST_CASE("read_all names the row that failed", "[readers]") {
 
 // read_view -------------------------------------------------------------------
 
-FLUXMT_TEST_CASE("read_view reads rows lazily", "[readers]") {
+FLUXMT_TEST_CASE("read_view reads rows lazily", "[core]") {
     const auto result = pair_of_rows();
     auto view = flux::read_view<product_t>(result);
 
@@ -190,7 +189,7 @@ FLUXMT_TEST_CASE("read_view reads rows lazily", "[readers]") {
     CHECK(names == std::vector<std::string> { "ann", "bob" });
 }
 
-FLUXMT_TEST_CASE("read_view throws from the broken row only", "[readers]") {
+FLUXMT_TEST_CASE("read_view throws from the broken row only", "[core]") {
     const auto result = broken_second_row();
     auto view = flux::read_view<product_t>(result);
 
@@ -200,7 +199,7 @@ FLUXMT_TEST_CASE("read_view throws from the broken row only", "[readers]") {
     CHECK_THROWS(*++it);
 }
 
-FLUXMT_TEST_CASE("try_read_view yields a Result per row", "[readers]") {
+FLUXMT_TEST_CASE("try_read_view yields a Result per row", "[core]") {
     const auto result = broken_second_row();
     auto view = flux::try_read_view<product_t>(result);
 
@@ -212,7 +211,7 @@ FLUXMT_TEST_CASE("try_read_view yields a Result per row", "[readers]") {
     CHECK(code_of(*++it) == flux::EReadError::NullValue);
 }
 
-FLUXMT_TEST_CASE("read_view reports a shape error up front", "[readers]") {
+FLUXMT_TEST_CASE("read_view reports a shape error up front", "[core]") {
     const auto result = wrong_shape();
 
     CHECK(code_of(flux::try_read_view<product_t>(result)) == flux::EReadError::ColumnMissing);

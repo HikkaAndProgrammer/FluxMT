@@ -30,8 +30,8 @@ FLUXMT_TEST_CASE("valkey with_query runs a command through the pool", "[valkey]"
     Sandbox sb;
     const auto key = sb.key("value");
 
-    CHECK(flux::with_query(sb.db(), vk::command("SET", key, "v")) == "OK"s);
-    CHECK(flux::with_query(sb.db(), vk::command("GET", key)) == "v"s);
+    CHECK(flux::with_query(sb.db(), vk::command("SET", key, "v")).native() == "OK"s);
+    CHECK(flux::with_query(sb.db(), vk::command("GET", key)).native() == "v"s);
 }
 
 FLUXMT_TEST_CASE("valkey with_query runs a raw statement as it is", "[valkey]") {
@@ -52,7 +52,7 @@ FLUXMT_TEST_CASE("valkey with_query inside a session", "[valkey]") {
         return flux::with_query(s, vk::command("INCR", key));
         });
 
-    CHECK(value == ers::i64{ 2 });
+    CHECK(value.native() == ers::i64{ 2 });
 }
 
 FLUXMT_TEST_CASE("valkey try_with_query returns a Result", "[valkey]") {
@@ -63,7 +63,7 @@ FLUXMT_TEST_CASE("valkey try_with_query returns a Result", "[valkey]") {
     const auto fine = flux::try_with_query(sb.db(), vk::command("GET", key), "get");
 
     REQUIRE(fine);
-    CHECK(*fine == "text"s);
+    CHECK((*fine).native() == "text"s);
 
     const auto failed = flux::try_with_query(sb.db(), vk::command("INCR", key), "incr");
 

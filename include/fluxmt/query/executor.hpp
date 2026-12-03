@@ -9,6 +9,7 @@
 
 // fluxmt
 #include <fluxmt/core/backend.hpp>
+#include <fluxmt/core/read/query_result.hpp>
 #include <fluxmt/core/tx.hpp>
 #include <fluxmt/query/dialect.hpp>
 #include <fluxmt/query/statement.hpp>
@@ -25,7 +26,10 @@ namespace flux::impl {
     using executor_backend_t = typename ext::executor_traits<NativeTx>::backend;
 
     template<typename NativeTx>
-    using executor_result_t = typename ext::executor_traits<NativeTx>::result;
+    using executor_native_t = typename ext::executor_traits<NativeTx>::result;
+
+    template<typename NativeTx>
+    using executor_result_t = QueryResult<executor_native_t<NativeTx>>;
 
     template<IsBackend Backend>
     using default_result_t = executor_result_t<typename ext::backend_traits<Backend>::default_tx>;
@@ -40,7 +44,7 @@ namespace flux::impl {
         requires IsNativeTransaction<T, executor_backend_t<T>>;
 
         { ext::backend_traits<executor_backend_t<T>>::dialect() } -> std::convertible_to<const Dialect&>;
-        { ext::executor_traits<T>::exec(tx, statement) } -> std::same_as<executor_result_t<T>>;
+        { ext::executor_traits<T>::exec(tx, statement) } -> std::same_as<executor_native_t<T>>;
     };
 
 
@@ -60,6 +64,11 @@ namespace flux::impl {
 
 
 namespace flux::impl {
+    template<IsExecutor NativeTx>
+    executor_result_t<NativeTx> run_statement(NativeTx& tx, const statement_t& statement) {
+        return executor_result_t<NativeTx>(ext::executor_traits<NativeTx>::exec(tx, statement));
+    }
+
     template<IsExecutor NativeTx, IsStatementSource Source>
     ers::Result<statement_t> build_statement(const Source& source) {
         if constexpr (std::same_as<std::remove_cvref_t<Source>, statement_t>) {

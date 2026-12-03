@@ -58,11 +58,11 @@ namespace {
     }
 
     size_t images(sq::Database& db) {
-        return flux::with_query(db, select_from("images") | order_by("id")).rows.size();
+        return flux::with_query(db, select_from("images") | order_by("id")).native().rows.size();
     }
 
-    ers::i64 integer(const sq::result_t& result, size_t row = 0) {
-        return *result.rows.at(row).at(0).get_if<ers::i64>();
+    ers::i64 integer(const flux::QueryResult<sq::result_t>& result, size_t row = 0) {
+        return *result.native().rows.at(row).at(0).get_if<ers::i64>();
     }
 }
 
@@ -79,12 +79,12 @@ FLUXMT_TEST_CASE("sqlite with_query runs a builder through the pool", "[sqlite]"
         | values("a"s, "/a"s)
         | returning("id"));
 
-    REQUIRE(inserted.rows.size() == 1);
+    REQUIRE(inserted.native().rows.size() == 1);
     CHECK(integer(inserted) == 1);
 
     const auto found = flux::with_query(db, select_from("images") | where(col("url") == "a"s));
 
-    REQUIRE(found.rows.size() == 1);
+    REQUIRE(found.native().rows.size() == 1);
     CHECK(images(db) == 1);
 }
 
@@ -94,7 +94,7 @@ FLUXMT_TEST_CASE("sqlite with_query runs a raw statement as it is", "[sqlite]") 
 
     const auto sum = flux::with_query(db, flux::statement_t { "SELECT ?1 + ?2", { 2, 3 } });
 
-    REQUIRE(sum.rows.size() == 1);
+    REQUIRE(sum.native().rows.size() == 1);
     CHECK(integer(sum) == 5);
 }
 
@@ -108,11 +108,11 @@ FLUXMT_TEST_CASE("sqlite with_query reports the affected rows", "[sqlite]") {
         | assign("path", "/x"s)
         | where(col("id") <= 2));
 
-    CHECK(updated.affected == 2);
+    CHECK(updated.native().affected == 2);
 
     const auto removed = flux::with_query(db, delete_from("images") | where(col("id") == 1));
 
-    CHECK(removed.affected == 1);
+    CHECK(removed.native().affected == 1);
     CHECK(images(db) == 2);
 }
 
@@ -127,8 +127,8 @@ FLUXMT_TEST_CASE("sqlite with_query passes every kind of parameter", "[sqlite]")
         { ers::i64 { -7 }, 1.5, std::string("hello"), flux::Value {}, blob }
     });
 
-    REQUIRE(echoed.rows.size() == 1);
-    CHECK(echoed.rows[0] == std::vector<flux::Value> { ers::i64 { -7 }, 1.5, std::string("hello"), flux::Value {}, blob });
+    REQUIRE(echoed.native().rows.size() == 1);
+    CHECK(echoed.native().rows[0] == std::vector<flux::Value> { ers::i64 { -7 }, 1.5, std::string("hello"), flux::Value {}, blob });
 }
 
 
@@ -166,7 +166,7 @@ FLUXMT_TEST_CASE("sqlite with_query on a lease", "[sqlite]") {
         return flux::with_query(tx, select_from("images") | order_by("id"));
     });
 
-    CHECK(rows.rows.size() == 3);
+    CHECK(rows.native().rows.size() == 3);
 }
 
 FLUXMT_TEST_CASE("sqlite queries of one transaction commit and roll back together", "[sqlite]") {
@@ -213,7 +213,7 @@ FLUXMT_TEST_CASE("sqlite try_with_query returns a Result", "[sqlite]") {
     const auto fine = flux::try_with_query(db, select_from("images") | order_by("id"), "list");
 
     REQUIRE(fine);
-    CHECK((*fine).rows.size() == 3);
+    CHECK((*fine).native().rows.size() == 3);
 
     const auto refused = flux::try_with_query(db, insert_into("images").erased()
         | columns("url")

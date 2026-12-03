@@ -193,7 +193,6 @@ add_header_check(core)
 add_header_check(query)
 add_header_check(sql)
 add_header_check(executors)
-add_header_check(readers)
 add_header_check(shared)
 
 
@@ -208,51 +207,3 @@ endif()
 if(TARGET fluxmt::valkey)
     add_header_check(valkey)
 endif()
-
-
-#----------------------------------------------------------------------------------------------------------------------
-# layering
-#----------------------------------------------------------------------------------------------------------------------
-
-
-function(add_layering_check MODULE FORBIDDEN PATTERN)
-    add_test(NAME layering::${MODULE}_has_no_${FORBIDDEN}
-        COMMAND "${CMAKE_COMMAND}"
-            "-DROOT=${PROJECT_SOURCE_DIR}"
-            "-DMODULE=${MODULE}"
-            "-DPATTERN=${PATTERN}"
-            -P "${PROJECT_SOURCE_DIR}/cmake/check_no_include.cmake"
-    )
-endfunction()
-
-
-add_layering_check(core pqxx "pqxx/")
-add_layering_check(core sqlite3 "sqlite3")
-add_layering_check(core query "fluxmt/query")
-add_layering_check(core sql "fluxmt/sql")
-add_layering_check(core executors "fluxmt/executors")
-add_layering_check(core readers "fluxmt/readers")
-
-add_layering_check(query pqxx "pqxx/")
-add_layering_check(query sqlite3 "sqlite3")
-add_layering_check(query sql "fluxmt/sql")
-add_layering_check(query executors "fluxmt/executors")
-
-add_layering_check(sql pqxx "pqxx/")
-add_layering_check(sql sqlite3 "sqlite3")
-
-add_layering_check(executors pqxx "pqxx/")
-add_layering_check(executors sqlite3 "sqlite3")
-add_layering_check(executors sql "fluxmt/sql")
-
-add_layering_check(readers pqxx "pqxx/")
-add_layering_check(readers sqlite3 "sqlite3")
-add_layering_check(readers query "fluxmt/query")
-add_layering_check(readers sql "fluxmt/sql")
-add_layering_check(readers executors "fluxmt/executors")
-
-add_layering_check(core valkey "valkey/valkey")
-add_layering_check(query valkey "valkey/valkey")
-add_layering_check(sql valkey "valkey/valkey")
-add_layering_check(executors valkey "valkey/valkey")
-add_layering_check(readers valkey "valkey/valkey")

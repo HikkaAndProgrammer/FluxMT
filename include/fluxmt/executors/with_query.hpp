@@ -19,7 +19,7 @@ namespace flux::impl {
         template<IsExecutor NativeTx, IsStatementSource Source>
         executor_result_t<NativeTx> operator()(NativeTx& tx, const Source& source) const {
             auto statement = build_statement<NativeTx>(source).or_throw();
-            return ext::executor_traits<NativeTx>::exec(tx, statement);
+            return run_statement(tx, statement);
         }
 
         template<IsBackend Backend, IsExecutor NativeTx, IsStatementSource Source>
@@ -37,7 +37,7 @@ namespace flux::impl {
             auto statement = build_statement<native>(source).or_throw();
 
             return with_tx(lease, [&](native& tx) {
-                return ext::executor_traits<native>::exec(tx, statement);
+                return run_statement(tx, statement);
             }, opts);
         }
 
@@ -59,7 +59,7 @@ namespace flux::impl {
             auto statement = build_statement<native>(source).or_throw();
 
             return with_tx(pool, [&](native& tx) {
-                return ext::executor_traits<native>::exec(tx, statement);
+                return run_statement(tx, statement);
             }, opts);
         }
 
@@ -86,7 +86,7 @@ namespace flux::impl {
                 return R(std::move(statement).extract_error());
 
             return try_invoke<executor_backend_t<NativeTx>>([&] {
-                return ext::executor_traits<NativeTx>::exec(tx, *statement);
+                return run_statement(tx, *statement);
             }, label);
         }
 

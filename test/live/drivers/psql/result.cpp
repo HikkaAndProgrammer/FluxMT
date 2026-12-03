@@ -33,7 +33,7 @@ namespace {
     using test::live::Sandbox;
 
     pqxx::result query(Sandbox& sb, std::string sql) {
-        return flux::with_query(sb.db(), flux::statement_t { std::move(sql), {} });
+        return flux::with_query(sb.db(), flux::statement_t { std::move(sql), {} }).native();
     }
 
     size_t column_of(const pqxx::result& result, const std::string& name) {

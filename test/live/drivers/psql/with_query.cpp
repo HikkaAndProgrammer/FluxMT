@@ -49,7 +49,7 @@ namespace {
     }
 
     size_t images(Sandbox& sb) {
-        return flux::with_query(sb.db(), select_from(images_of(sb)) | order_by("id")).size();
+        return flux::with_query(sb.db(), select_from(images_of(sb)) | order_by("id")).native().size();
     }
 }
 
@@ -65,13 +65,13 @@ FLUXMT_TEST_CASE("psql with_query runs a builder through the pool", "[psql]") {
         | values("a"s, "/a"s)
         | returning("id"));
 
-    REQUIRE(inserted.size() == 1);
-    CHECK(inserted[0][0].as<int>() == 1);
+    REQUIRE(inserted.native().size() == 1);
+    CHECK(inserted.native()[0][0].as<int>() == 1);
 
     const auto found = flux::with_query(sb.db(), select_from(images_of(sb)) | where(col("url") == "a"s));
 
-    REQUIRE(found.size() == 1);
-    CHECK(found[0]["path"].as<std::string>() == "/a");
+    REQUIRE(found.native().size() == 1);
+    CHECK(found.native()[0]["path"].as<std::string>() == "/a");
 }
 
 FLUXMT_TEST_CASE("psql with_query runs a raw statement as it is", "[psql]") {
@@ -79,8 +79,8 @@ FLUXMT_TEST_CASE("psql with_query runs a raw statement as it is", "[psql]") {
 
     const auto sum = flux::with_query(sb.db(), flux::statement_t { "SELECT $1::int + $2::int", { 2, 3 } });
 
-    REQUIRE(sum.size() == 1);
-    CHECK(sum[0][0].as<int>() == 5);
+    REQUIRE(sum.native().size() == 1);
+    CHECK(sum.native()[0][0].as<int>() == 5);
 }
 
 FLUXMT_TEST_CASE("psql with_query reports the affected rows", "[psql]") {
@@ -92,11 +92,11 @@ FLUXMT_TEST_CASE("psql with_query reports the affected rows", "[psql]") {
         | assign("path", "/x"s)
         | where(col("id") <= 2));
 
-    CHECK(updated.affected_rows() == 2);
+    CHECK(updated.native().affected_rows() == 2);
 
     const auto removed = flux::with_query(sb.db(), delete_from(images_of(sb)) | where(col("id") == 1));
 
-    CHECK(removed.affected_rows() == 1);
+    CHECK(removed.native().affected_rows() == 1);
     CHECK(images(sb) == 2);
 }
 
@@ -109,9 +109,9 @@ FLUXMT_TEST_CASE("psql with_query binds an array as one parameter", "[psql]") {
         | where(col("id").any(std::vector<int> { 1, 3 }))
         | order_by("id"));
 
-    REQUIRE(both.size() == 2);
-    CHECK(both[0]["url"].as<std::string>() == "a");
-    CHECK(both[1]["url"].as<std::string>() == "c");
+    REQUIRE(both.native().size() == 2);
+    CHECK(both.native()[0]["url"].as<std::string>() == "a");
+    CHECK(both.native()[1]["url"].as<std::string>() == "c");
 }
 
 FLUXMT_TEST_CASE("psql with_query passes every kind of parameter", "[psql]") {
@@ -122,12 +122,12 @@ FLUXMT_TEST_CASE("psql with_query passes every kind of parameter", "[psql]") {
         { ers::i64 { -7 }, 1.5, std::string("hello"), flux::Value {}, true }
     });
 
-    REQUIRE(echoed.size() == 1);
-    CHECK(echoed[0][0].as<ers::i64>() == -7);
-    CHECK(echoed[0][1].as<double>() == 1.5);
-    CHECK(echoed[0][2].as<std::string>() == "hello");
-    CHECK(echoed[0][3].is_null());
-    CHECK(echoed[0][4].as<bool>());
+    REQUIRE(echoed.native().size() == 1);
+    CHECK(echoed.native()[0][0].as<ers::i64>() == -7);
+    CHECK(echoed.native()[0][1].as<double>() == 1.5);
+    CHECK(echoed.native()[0][2].as<std::string>() == "hello");
+    CHECK(echoed.native()[0][3].is_null());
+    CHECK(echoed.native()[0][4].as<bool>());
 }
 
 
@@ -149,7 +149,7 @@ FLUXMT_TEST_CASE("psql with_query takes any transaction of the callable", "[psql
         return flux::with_query(tx, select_from(images_of(sb)) | order_by("id"));
     });
 
-    CHECK(rows.size() == 2);
+    CHECK(rows.native().size() == 2);
 }
 
 FLUXMT_TEST_CASE("psql with_query on a lease", "[psql]") {
@@ -163,7 +163,7 @@ FLUXMT_TEST_CASE("psql with_query on a lease", "[psql]") {
         return flux::with_query(tx, select_from(images_of(sb)) | order_by("id"));
     });
 
-    CHECK(rows.size() == 3);
+    CHECK(rows.native().size() == 3);
 }
 
 FLUXMT_TEST_CASE("psql queries of one transaction commit and roll back together", "[psql]") {
@@ -203,7 +203,7 @@ FLUXMT_TEST_CASE("psql try_with_query returns a Result", "[psql]") {
     const auto fine = flux::try_with_query(sb.db(), select_from(images_of(sb)) | order_by("id"), "list");
 
     REQUIRE(fine);
-    CHECK((*fine).size() == 3);
+    CHECK((*fine).native().size() == 3);
 
     const auto refused = flux::try_with_query(sb.db(), select_from(images_of(sb)).erased() | returning("id"));
 

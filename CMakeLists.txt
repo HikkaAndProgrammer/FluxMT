@@ -250,24 +250,6 @@ list(APPEND FLUXMT_TARGETS fluxmt_executors)
 
 
 #----------------------------------------------------------------------------------------------------------------------
-# fluxmt::readers
-#----------------------------------------------------------------------------------------------------------------------
-
-
-add_library(fluxmt_readers INTERFACE)
-add_library(fluxmt::readers ALIAS fluxmt_readers)
-
-set_target_properties(fluxmt_readers PROPERTIES EXPORT_NAME readers)
-
-target_link_libraries(fluxmt_readers
-    INTERFACE
-        fluxmt_core
-)
-
-list(APPEND FLUXMT_TARGETS fluxmt_readers)
-
-
-#----------------------------------------------------------------------------------------------------------------------
 # fluxmt::shared
 #----------------------------------------------------------------------------------------------------------------------
 

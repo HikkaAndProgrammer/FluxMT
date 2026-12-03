@@ -2,6 +2,7 @@
 
 // std
 #include <cstddef>
+#include <memory>
 #include <ranges>
 #include <type_traits>
 #include <utility>
@@ -17,14 +18,14 @@
 // Details ---------------------------------------------------------------------
 
 namespace flux::impl {
-    template<typename T, typename R, bool Try>
+    template<typename T, typename Holder, bool Try>
     struct row_at_fn {
-        const R* result;
+        Holder holder;
         row_state_t<T> state;
 
 
         auto operator()(size_t row) const {
-            auto item = try_read_row<T>(*result, row, state);
+            auto item = try_read_row<T>(*holder, row, state);
 
             if constexpr (Try)
                 return item;
@@ -33,11 +34,35 @@ namespace flux::impl {
         }
     };
 
-    template<typename T, typename R, bool Try>
+    template<typename T, typename Holder, bool Try>
     using row_view_t = std::ranges::transform_view<
         std::ranges::iota_view<size_t, size_t>,
-        row_at_fn<T, R, Try>
+        row_at_fn<T, Holder, Try>
     >;
+
+    template<typename R>
+    using borrowed_result_t = const R*;
+
+    template<typename R>
+    using owned_result_t = std::shared_ptr<const R>;
+
+
+    template<HasRowReader T, bool Try, typename Holder>
+    ers::Result<row_view_t<T, Holder, Try>> try_make_view(Holder holder) {
+        const auto& result = *holder;
+        using R = std::remove_cvref_t<decltype(result)>;
+
+        auto state = ERS_TRY(try_prepare_row<T>(result));
+        auto rows = static_cast<size_t>(ext::result_traits<R>::row_count(result));
+
+        return row_view_t<T, Holder, Try>(std::views::iota(size_t { 0 }, rows),
+            row_at_fn<T, Holder, Try> { std::move(holder), std::move(state) });
+    }
+
+    template<HasRowReader T, bool Try, HasResultTraits R>
+    ers::Result<row_view_t<T, owned_result_t<R>, Try>> try_own_view(R result) {
+        return try_make_view<T, Try>(std::make_shared<const R>(std::move(result)));
+    }
 }
 
 
@@ -47,12 +72,8 @@ namespace flux::impl {
     template<HasRowReader T>
     struct try_read_view_fn {
         template<HasResultTraits R>
-        ers::Result<row_view_t<T, R, true>> operator()(const R& result) const {
-            auto state = ERS_TRY(try_prepare_row<T>(result));
-            auto rows = static_cast<size_t>(ext::result_traits<R>::row_count(result));
-
-            return row_view_t<T, R, true>(std::views::iota(size_t { 0 }, rows),
-                row_at_fn<T, R, true> { &result, std::move(state) });
+        ers::Result<row_view_t<T, borrowed_result_t<R>, true>> operator()(const R& result) const {
+            return try_make_view<T, true>(&result);
         }
 
         template<typename R>
@@ -63,12 +84,8 @@ namespace flux::impl {
     template<HasRowReader T>
     struct read_view_fn {
         template<HasResultTraits R>
-        row_view_t<T, R, false> operator()(const R& result) const {
-            auto state = try_prepare_row<T>(result).or_throw();
-            auto rows = static_cast<size_t>(ext::result_traits<R>::row_count(result));
-
-            return row_view_t<T, R, false>(std::views::iota(size_t { 0 }, rows),
-                row_at_fn<T, R, false> { &result, std::move(state) });
+        row_view_t<T, borrowed_result_t<R>, false> operator()(const R& result) const {
+            return try_make_view<T, false>(&result).or_throw();
         }
 
         template<typename R>
