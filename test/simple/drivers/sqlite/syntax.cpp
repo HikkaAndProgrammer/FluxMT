@@ -32,6 +32,8 @@ static_assert(supports(lite, needs<decltype(col("a").ilike("x%"))>));
 static_assert(supports(lite, needs<decltype(col("a").any(std::vector<int>{}))>));
 static_assert(supports(lite, needs<decltype(col("a").cast("text") == col("b"))>));
 static_assert(supports(lite, flux::impl::need_syntax(ESyntax::Excluded)));
+static_assert(supports(lite, needs<decltype(empty_array(std::vector<int>{}))>));
+static_assert(supports(lite, needs<decltype(any_or_empty(col("a"), std::vector<int>{}))>));
 
 static_assert(supports(lite, needs<decltype(now())>));
 static_assert(supports(lite, needs<decltype(greatest(col("a"), col("b")))>));
@@ -53,6 +55,7 @@ FLUXMT_TEST_CASE("sqlite dialect is built on its syntax table", "[sqlite]") {
     CHECK(syntax.ilike == lite.ilike);
     CHECK(syntax.any == lite.any);
     CHECK(syntax.excluded == lite.excluded);
+    CHECK(syntax.empty_array == lite.empty_array);
     CHECK(syntax.functions.data() == lite.functions.data());
     CHECK(syntax.function == nullptr);
 }

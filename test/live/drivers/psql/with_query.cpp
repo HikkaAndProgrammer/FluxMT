@@ -114,12 +114,30 @@ FLUXMT_TEST_CASE("psql with_query binds an array as one parameter", "[psql]") {
     CHECK(both.native()[1]["url"].as<std::string>() == "c");
 }
 
+FLUXMT_TEST_CASE("psql with_query any_or_empty keeps every row for an empty array", "[psql]") {
+    Sandbox sb;
+    create_images(sb);
+    seed(sb);
+
+    const auto every = flux::with_query(sb.db(), select_from(images_of(sb))
+        | where(any_or_empty(col("id"), std::vector<int> {}))
+        | order_by("id"));
+
+    CHECK(every.native().size() == 3);
+
+    const auto some = flux::with_query(sb.db(), select_from(images_of(sb))
+        | where(any_or_empty(col("id"), std::vector<int> { 1, 3 }))
+        | order_by("id"));
+
+    CHECK(some.native().size() == 2);
+}
+
 FLUXMT_TEST_CASE("psql with_query passes every kind of parameter", "[psql]") {
     Sandbox sb;
 
     const auto echoed = flux::with_query(sb.db(), flux::statement_t {
-        "SELECT $1::bigint, $2::float8, $3::text, $4::text, $5::boolean",
-        { ers::i64 { -7 }, 1.5, std::string("hello"), flux::Value {}, true }
+        .text   = "SELECT $1::bigint, $2::float8, $3::text, $4::text, $5::boolean",
+        .params = { ers::i64 { -7 }, 1.5, std::string("hello"), flux::Value {}, true }
     });
 
     REQUIRE(echoed.native().size() == 1);

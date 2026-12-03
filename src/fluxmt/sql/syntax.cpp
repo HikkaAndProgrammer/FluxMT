@@ -112,6 +112,34 @@ ers::Status syntax::any_as_in_list(SqlContext& ctx, const Expr& operand, const E
 }
 
 
+// empty array
+
+ers::Status syntax::empty_array_cardinality(SqlContext& ctx, const Expr& array, std::string_view type) {
+    ctx.text += "cardinality(";
+    ERS_TRY(array.render(ctx, EPrecedence::Cast));
+
+    ctx.text += "::";
+    ctx.text += type;
+    ctx.text += "[]) = 0";
+
+    return ers::ok;
+}
+
+ers::Status syntax::empty_array_as_constant(SqlContext& ctx, const Expr& array, std::string_view) {
+    const auto* bound = dynamic_cast<const nodes::BoundNode*>(&array.node());
+    const auto* items = bound ? bound->value().get_if<value_array_t>() : nullptr;
+
+    if (!items) {
+        return ers::make_error(EQueryError::Unsupported, "an empty array test needs an array value, '{}' has none",
+            ctx.dialect().name());
+    }
+
+    ctx.text += items->empty() ? "TRUE" : "FALSE";
+
+    return ers::ok;
+}
+
+
 // upsert
 
 ers::Status syntax::excluded_table(SqlContext& ctx, std::string_view column) {

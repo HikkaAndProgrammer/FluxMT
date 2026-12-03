@@ -73,3 +73,20 @@ FLUXMT_TEST_CASE("psql expr writes the aggregates only PostgreSQL has", "[psql]"
 
     STATIC_REQUIRE(std::same_as<decltype(psql::percentile_cont(0.5, { "a" })), flux::sql::Expr>);
 }
+
+FLUXMT_TEST_CASE("psql expr tests an empty array through cardinality", "[psql]") {
+    CHECK(sql_of(empty_array(std::vector<ers::i64>{})) == "cardinality($1::BIGINT[]) = 0");
+    CHECK(sql_of(empty_array(std::vector<std::string>{})) == "cardinality($1::TEXT[]) = 0");
+    CHECK(sql_of(empty_array(std::vector<int>{}, "UUID")) == "cardinality($1::UUID[]) = 0");
+}
+
+FLUXMT_TEST_CASE("psql expr any_or_empty binds the array once", "[psql]") {
+    flux::ext::SqlContext ctx(flux::psql::dialect());
+
+    REQUIRE(any_or_empty(col("id"), std::vector<int>{ 1, 2 }).render(ctx));
+    CHECK(ctx.text == "cardinality($1::INTEGER[]) = 0 OR id = ANY($1)");
+    CHECK(ctx.params().size() == 1);
+
+    CHECK(sql_of(any_or_empty(col("id"), std::vector<int>{ 1 }) && col("a") == 1)
+        == "(cardinality($1::INTEGER[]) = 0 OR id = ANY($1)) AND a = $2");
+}

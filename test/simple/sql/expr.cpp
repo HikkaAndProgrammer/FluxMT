@@ -6,6 +6,11 @@
 #include <utility>
 #include <vector>
 
+// ers
+#include <erslib/core/type/maybe.hpp>
+#include <erslib/core/type/time.hpp>
+#include <erslib/core/type/uuid.hpp>
+
 // fluxmt
 #include <fluxmt/sql.hpp>
 
@@ -193,4 +198,36 @@ FLUXMT_TEST_CASE("expr aggregates", "[sql]") {
     CHECK(sql_of(count_distinct("a")) == "count(DISTINCT a)");
     CHECK(sql_of(agg<"regr_slope">("y", col("x") * 2)) == "regr_slope(y, x * ?1)");
     CHECK(sql_of(coalesce(max_of("total"), 0)) == "coalesce(max(total), ?1)");
+}
+
+
+// Arrays ----------------------------------------------------------------------
+
+static_assert(flux::impl::array_type_name<ers::i64>() == "BIGINT");
+static_assert(flux::impl::array_type_name<int>() == "INTEGER");
+static_assert(flux::impl::array_type_name<short>() == "SMALLINT");
+static_assert(flux::impl::array_type_name<ers::u8>() == "SMALLINT");
+static_assert(flux::impl::array_type_name<ers::u32>() == "BIGINT");
+static_assert(flux::impl::array_type_name<ers::u64>() == "NUMERIC");
+static_assert(flux::impl::array_type_name<bool>() == "BOOLEAN");
+static_assert(flux::impl::array_type_name<float>() == "REAL");
+static_assert(flux::impl::array_type_name<double>() == "DOUBLE PRECISION");
+static_assert(flux::impl::array_type_name<std::string>() == "TEXT");
+static_assert(flux::impl::array_type_name<const char*>() == "TEXT");
+static_assert(flux::impl::array_type_name<ers::maybe<int>>() == "INTEGER");
+static_assert(flux::impl::array_type_name<ers::uuid>() == "UUID");
+static_assert(flux::impl::array_type_name<ers::timestamp_t>() == "TIMESTAMPTZ");
+
+FLUXMT_TEST_CASE("expr empty_array asks the dialect", "[sql]") {
+    CHECK(sql_of(empty_array(std::vector<int>{})) == "TRUE");
+    CHECK(sql_of(empty_array(std::vector<int>{ 1 })) == "FALSE");
+}
+
+FLUXMT_TEST_CASE("expr any_or_empty binds the array once", "[sql]") {
+    const auto r = render(any_or_empty(col("id"), std::vector<int>{ 1, 2 }));
+
+    CHECK(r.sql == "FALSE OR id IN (?1, ?2)");
+    CHECK(r.params == std::vector<flux::Value>{ 1, 2 });
+
+    CHECK(sql_of(any_or_empty(col("id"), std::vector<int>{})) == "TRUE OR FALSE");
 }

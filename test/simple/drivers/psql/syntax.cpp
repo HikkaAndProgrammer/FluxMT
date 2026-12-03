@@ -31,6 +31,8 @@ static_assert(supports(pg, needs<decltype(col("a").ilike("x%"))>));
 static_assert(supports(pg, needs<decltype(col("a").any(std::vector<int>{}))>));
 static_assert(supports(pg, needs<decltype(col("a").cast("uuid") == col("b"))>));
 static_assert(supports(pg, flux::impl::need_syntax(ESyntax::Excluded)));
+static_assert(supports(pg, needs<decltype(empty_array(std::vector<int>{}))>));
+static_assert(supports(pg, needs<decltype(any_or_empty(col("a"), std::vector<int>{}))>));
 
 // A function keeps its own name
 static_assert(supports(pg, needs<decltype(now())>));
@@ -45,5 +47,6 @@ FLUXMT_TEST_CASE("psql dialect is built on its syntax table", "[psql]") {
     CHECK(syntax.ilike == pg.ilike);
     CHECK(syntax.any == pg.any);
     CHECK(syntax.excluded == pg.excluded);
+    CHECK(syntax.empty_array == pg.empty_array);
     CHECK(syntax.function == nullptr);
 }

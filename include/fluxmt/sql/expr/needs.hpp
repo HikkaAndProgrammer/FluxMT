@@ -16,6 +16,7 @@ namespace flux::impl {
         Ilike,
         Any,
         Excluded,
+        EmptyArray,
     };
 
     struct fn_need_t {

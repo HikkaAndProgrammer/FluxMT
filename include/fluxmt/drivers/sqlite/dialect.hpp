@@ -40,11 +40,12 @@ namespace flux::impl::sqlite {
     };
 
     inline constexpr syntax_t sqlite_syntax {
-        .cast      = &syntax::cast_function,
-        .ilike     = &syntax::ilike_via_lower,
-        .any       = &syntax::any_as_in_list,
-        .excluded  = &syntax::excluded_table,
-        .functions = sqlite_functions,
+        .cast        = &syntax::cast_function,
+        .ilike       = &syntax::ilike_via_lower,
+        .any         = &syntax::any_as_in_list,
+        .excluded    = &syntax::excluded_table,
+        .empty_array = &syntax::empty_array_as_constant,
+        .functions   = sqlite_functions,
     };
 
 

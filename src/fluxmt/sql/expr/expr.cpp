@@ -18,6 +18,7 @@
 #include "nodes/operator/postfix.hpp"
 #include "nodes/predicate/any.hpp"
 #include "nodes/predicate/between.hpp"
+#include "nodes/predicate/empty_array.hpp"
 #include "nodes/predicate/in.hpp"
 #include "nodes/subquery/in_query.hpp"
 #include "nodes/subquery/subquery.hpp"
@@ -96,6 +97,10 @@ flux::impl::Expr flux::impl::make_in(Expr operand, Query subquery) {
 
 flux::impl::Expr flux::impl::make_any(Expr operand, Expr array) {
     return make_expr<nodes::AnyNode>(std::move(operand), std::move(array));
+}
+
+flux::impl::Expr flux::impl::make_empty_array(Expr array, std::string_view type) {
+    return make_expr<nodes::EmptyArrayNode>(std::move(array), std::string(type));
 }
 
 flux::impl::Expr flux::impl::make_cast(Expr operand, std::string_view type) {

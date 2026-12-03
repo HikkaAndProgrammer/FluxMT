@@ -26,7 +26,7 @@ namespace flux::impl {
 
     using value_bytes_t = std::vector<std::byte>;
     using value_array_t = std::vector<Value>;
-    using value_map_t = ers::StringMap<Value>;
+    using value_map_t = ers::OrderedNodeMap<std::string, Value>;
 
 
     struct custom_value_t {

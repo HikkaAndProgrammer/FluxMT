@@ -79,7 +79,7 @@ FLUXMT_TEST_CASE("valkey nil reply is no row", "[valkey]") {
     CHECK(code_of(missing.try_read<std::string>()) == flux::EReadError::NoRows);
 }
 
-FLUXMT_TEST_CASE("valkey number errors keep their kind", "[valkey]") {
+FLUXMT_TEST_CASE("valkey reply number errors keep their kind", "[valkey]") {
     CHECK(code_of(reply(text("abc"), "GET").try_read<int>()) == flux::EReadError::TypeMismatch);
     CHECK(code_of(reply(text("300"), "GET").try_read<std::uint8_t>()) == flux::EReadError::OutOfRange);
 }

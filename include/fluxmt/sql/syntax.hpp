@@ -45,6 +45,7 @@ namespace flux::impl {
         ers::Status (*ilike)(SqlContext&, const Expr& lhs, const Expr& rhs) = nullptr;
         ers::Status (*any)(SqlContext&, const Expr& operand, const Expr& array) = nullptr;
         ers::Status (*excluded)(SqlContext&, std::string_view column) = nullptr;
+        ers::Status (*empty_array)(SqlContext&, const Expr& array, std::string_view type) = nullptr;
 
         std::span<const function_rule_t> functions;
 
@@ -62,6 +63,9 @@ namespace flux::impl::syntax {
 
     FLUXMT_EXPORT ers::Status any_native(SqlContext& ctx, const Expr& operand, const Expr& array);
     FLUXMT_EXPORT ers::Status any_as_in_list(SqlContext& ctx, const Expr& operand, const Expr& array);
+
+    FLUXMT_EXPORT ers::Status empty_array_cardinality(SqlContext& ctx, const Expr& array, std::string_view type);
+    FLUXMT_EXPORT ers::Status empty_array_as_constant(SqlContext& ctx, const Expr& array, std::string_view type);
 
     FLUXMT_EXPORT ers::Status excluded_table(SqlContext& ctx, std::string_view column);
 }
@@ -132,6 +136,7 @@ namespace flux::impl {
             case ESyntax::Ilike:    return syntax.ilike != nullptr;
             case ESyntax::Any:      return syntax.any != nullptr;
             case ESyntax::Excluded: return syntax.excluded != nullptr;
+            case ESyntax::EmptyArray: return syntax.empty_array != nullptr;
         }
 
         return false;
@@ -140,7 +145,7 @@ namespace flux::impl {
     constexpr needs_t missing(const syntax_t& syntax, const needs_t& needs) noexcept {
         needs_t out;
 
-        for (const auto what : { ESyntax::Cast, ESyntax::Ilike, ESyntax::Any, ESyntax::Excluded }) {
+        for (const auto what : { ESyntax::Cast, ESyntax::Ilike, ESyntax::Any, ESyntax::Excluded, ESyntax::EmptyArray }) {
             if (has_syntax(needs, what) && !has_strategy(syntax, what))
                 out = out | need_syntax(what);
         }

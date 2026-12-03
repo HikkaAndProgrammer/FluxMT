@@ -116,6 +116,25 @@ FLUXMT_TEST_CASE("sqlite with_query reports the affected rows", "[sqlite]") {
     CHECK(images(db) == 2);
 }
 
+FLUXMT_TEST_CASE("sqlite with_query any_or_empty keeps every row for an empty array", "[sqlite]") {
+    test::TempDb file;
+    auto db = open_db(file);
+    create_images(db);
+    seed(db);
+
+    const auto every = flux::with_query(db, select_from("images")
+        | where(any_or_empty(col("id"), std::vector<int> {}))
+        | order_by("id"));
+
+    CHECK(every.native().rows.size() == 3);
+
+    const auto some = flux::with_query(db, select_from("images")
+        | where(any_or_empty(col("id"), std::vector<int> { 1, 3 }))
+        | order_by("id"));
+
+    CHECK(some.native().rows.size() == 2);
+}
+
 FLUXMT_TEST_CASE("sqlite with_query passes every kind of parameter", "[sqlite]") {
     test::TempDb file;
     auto db = open_db(file);

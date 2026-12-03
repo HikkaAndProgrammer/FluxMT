@@ -16,10 +16,11 @@
 
 namespace flux::impl::psql {
     inline constexpr syntax_t postgres_syntax {
-        .cast     = &syntax::cast_postfix,
-        .ilike    = &syntax::ilike_operator,
-        .any      = &syntax::any_native,
-        .excluded = &syntax::excluded_table,
+        .cast        = &syntax::cast_postfix,
+        .ilike       = &syntax::ilike_operator,
+        .any         = &syntax::any_native,
+        .excluded    = &syntax::excluded_table,
+        .empty_array = &syntax::empty_array_cardinality,
     };
 
 

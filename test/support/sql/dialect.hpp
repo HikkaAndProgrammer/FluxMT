@@ -71,6 +71,7 @@ namespace test::anti {
         .ilike    = flux::syntax::ilike_via_lower,
         .any      = flux::syntax::any_as_in_list,
         .excluded = flux::syntax::excluded_table,
+        .empty_array = flux::syntax::empty_array_as_constant,
     };
 }
 

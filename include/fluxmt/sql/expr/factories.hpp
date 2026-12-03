@@ -25,6 +25,7 @@ namespace flux::impl {
     FLUXMT_EXPORT Expr make_in(Expr operand, std::vector<Expr> items);
     FLUXMT_EXPORT Expr make_in(Expr operand, Query subquery);
     FLUXMT_EXPORT Expr make_any(Expr operand, Expr array);
+    FLUXMT_EXPORT Expr make_empty_array(Expr array, std::string_view type);
     FLUXMT_EXPORT Expr make_cast(Expr operand, std::string_view type);
     FLUXMT_EXPORT Expr make_ilike(Expr lhs, Expr rhs);
     FLUXMT_EXPORT Expr make_binary(std::string_view op, Expr lhs, Expr rhs, EPrecedence precedence, bool left_associative = false);

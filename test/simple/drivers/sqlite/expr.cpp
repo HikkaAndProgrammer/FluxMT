@@ -66,3 +66,18 @@ FLUXMT_TEST_CASE("sqlite expr quotes reserved words", "[sqlite]") {
     CHECK(sql_of(col("user") == 1) == "user = ?1");
     CHECK(sql_of(col("created_at") == 1) == "created_at = ?1");
 }
+
+FLUXMT_TEST_CASE("sqlite expr tests an empty array as a constant", "[sqlite]") {
+    CHECK(sql_of(empty_array(std::vector<int>{})) == "TRUE");
+    CHECK(sql_of(empty_array(std::vector<int>{ 1 })) == "FALSE");
+}
+
+FLUXMT_TEST_CASE("sqlite expr any_or_empty keeps every row for an empty array", "[sqlite]") {
+    CHECK(sql_of(any_or_empty(col("id"), std::vector<int>{})) == "TRUE OR FALSE");
+
+    flux::ext::SqlContext ctx(flux::sqlite::dialect());
+
+    REQUIRE(any_or_empty(col("id"), std::vector<int>{ 1, 2 }).render(ctx));
+    CHECK(ctx.text == "FALSE OR id IN (?1, ?2)");
+    CHECK(ctx.params() == std::vector<flux::Value>{ 1, 2 });
+}

@@ -63,4 +63,5 @@ FLUXMT_TEST_CASE("valkey arguments are sent as text", "[valkey]") {
 
     CHECK_THROWS_AS(vk::to_arg(flux::Value{}), std::invalid_argument);
     CHECK_THROWS_AS(vk::to_arg(flux::value_array_t{ 1, 2 }), std::invalid_argument);
+    CHECK_THROWS_AS(vk::to_arg(flux::value_map_t{}), std::invalid_argument);
 }
