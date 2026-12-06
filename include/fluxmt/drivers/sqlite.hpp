@@ -4,7 +4,9 @@
 
 #include <fluxmt/core.hpp>
 #include <fluxmt/drivers/sqlite/backend.hpp>
+#include <fluxmt/drivers/sqlite/column_type.hpp>
 #include <fluxmt/drivers/sqlite/connection.hpp>
+#include <fluxmt/drivers/sqlite/ddl.hpp>
 #include <fluxmt/drivers/sqlite/dialect.hpp>
 #include <fluxmt/drivers/sqlite/error.hpp>
 #include <fluxmt/drivers/sqlite/executor.hpp>
@@ -40,4 +42,11 @@ namespace flux::sqlite {
     using impl::sqlite::dialect;
     using impl::sqlite::reserved_words;
     using impl::sqlite::sqlite_dialect;
+}
+
+
+namespace flux::sqlite::ddl {
+    using impl::sqlite::create_table;
+    using impl::sqlite::canonical_declaration;
+    using impl::sqlite::index_statements;
 }

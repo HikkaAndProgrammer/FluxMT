@@ -23,6 +23,7 @@
 #include <fluxmt/core/scaled.hpp>
 #include <fluxmt/core/value.hpp>
 #include <fluxmt/core/value_traits.hpp>
+#include <fluxmt/drivers/shared/ddl.hpp>
 #include <fluxmt/reflect/members.hpp>
 #include <fluxmt/traits/jsonb.hpp>
 #include <fluxmt/traits/tsvector.hpp>
@@ -46,11 +47,7 @@ namespace flux::impl::psql {
     };
 
 
-    template<ers::fixed_string Name, bool Nullable = false>
-    struct sql_column {
-        static constexpr std::string_view name = Name.to_sv();
-        static constexpr bool nullable = Nullable;
-    };
+    using shared::sql_column;
 
 
     template<typename T>
