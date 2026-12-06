@@ -44,7 +44,7 @@ namespace {
 
     void seed(Sandbox& sb) {
         flux::with_query(sb.db(), flux::statement_t {
-            sb.sql("INSERT INTO @.images (url, path) VALUES ('a', '/a'), ('b', '/b'), ('c', '/c')"), {}
+            .text = sb.sql("INSERT INTO @.images (url, path) VALUES ('a', '/a'), ('b', '/b'), ('c', '/c')")
         });
     }
 
@@ -77,7 +77,7 @@ FLUXMT_TEST_CASE("psql with_query runs a builder through the pool", "[psql]") {
 FLUXMT_TEST_CASE("psql with_query runs a raw statement as it is", "[psql]") {
     Sandbox sb;
 
-    const auto sum = flux::with_query(sb.db(), flux::statement_t { "SELECT $1::int + $2::int", { 2, 3 } });
+    const auto sum = flux::with_query(sb.db(), flux::statement_t { .text = "SELECT $1::int + $2::int", .params = { 2, 3 } });
 
     REQUIRE(sum.native().size() == 1);
     CHECK(sum.native()[0][0].as<int>() == 5);

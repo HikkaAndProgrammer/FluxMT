@@ -53,7 +53,7 @@ namespace {
 
     void seed(sq::Database& db) {
         flux::with_query(db, flux::statement_t {
-            "INSERT INTO images (url, path) VALUES ('a', '/a'), ('b', '/b'), ('c', '/c')", {}
+            .text = "INSERT INTO images (url, path) VALUES ('a', '/a'), ('b', '/b'), ('c', '/c')"
         });
     }
 
@@ -92,7 +92,7 @@ FLUXMT_TEST_CASE("sqlite with_query runs a raw statement as it is", "[sqlite]") 
     test::TempDb file;
     auto db = open_db(file);
 
-    const auto sum = flux::with_query(db, flux::statement_t { "SELECT ?1 + ?2", { 2, 3 } });
+    const auto sum = flux::with_query(db, flux::statement_t { .text = "SELECT ?1 + ?2", .params = { 2, 3 } });
 
     REQUIRE(sum.native().rows.size() == 1);
     CHECK(integer(sum) == 5);
@@ -142,8 +142,8 @@ FLUXMT_TEST_CASE("sqlite with_query passes every kind of parameter", "[sqlite]")
     const flux::value_bytes_t blob { std::byte { 1 }, std::byte { 0 }, std::byte { 255 } };
 
     const auto echoed = flux::with_query(db, flux::statement_t {
-        "SELECT ?1, ?2, ?3, ?4, ?5",
-        { ers::i64 { -7 }, 1.5, std::string("hello"), flux::Value {}, blob }
+        .text   = "SELECT ?1, ?2, ?3, ?4, ?5",
+        .params = { ers::i64 { -7 }, 1.5, std::string("hello"), flux::Value {}, blob }
     });
 
     REQUIRE(echoed.native().rows.size() == 1);

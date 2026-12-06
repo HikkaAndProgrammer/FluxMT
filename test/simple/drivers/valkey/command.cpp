@@ -39,7 +39,7 @@ FLUXMT_TEST_CASE("valkey to_argv keeps a parameter as one argument", "[valkey]")
 }
 
 FLUXMT_TEST_CASE("valkey to_argv mixes words and parameters", "[valkey]") {
-    const flux::statement_t statement{ "HSET $1 name $2",{ "user:1"s, "alice"s } };
+    const flux::statement_t statement { .text = "HSET $1 name $2", .params = { "user:1"s, "alice"s } };
 
     CHECK(vk::to_argv(statement) == argv_t{ "HSET"s, "user:1"s, "name"s, "alice"s });
 }

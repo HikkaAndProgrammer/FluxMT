@@ -54,7 +54,7 @@ FLUXMT_TEST_CASE("sqlite read: a NUMERIC column turns exact decimals into floats
         | values(1, flux::decimal_t<2> { .units = 1250 }, flux::decimal_t<2> { .units = 1250 }));
 
     const auto row = [&](const char* column) {
-        return flux::with_query(fx.db, flux::statement_t { std::string("SELECT ") + column + " FROM amounts", {} });
+        return flux::with_query(fx.db, flux::statement_t { .text = std::string("SELECT ") + column + " FROM amounts" });
     };
 
     CHECK(row("exact").read<std::string>() == "12.50");

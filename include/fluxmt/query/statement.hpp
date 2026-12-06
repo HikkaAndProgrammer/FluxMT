@@ -10,6 +10,7 @@
 
 namespace flux::impl {
     struct statement_t {
+        std::string label;
         std::string text;
         std::vector<Value> params;
 

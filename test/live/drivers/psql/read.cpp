@@ -29,7 +29,7 @@ using test::live::Sandbox;
 namespace {
     template<typename T>
     T value_of(Sandbox& sb, const std::string& sql, std::vector<flux::Value> params = {}) {
-        return flux::with_query(sb.db(), flux::statement_t { sql, std::move(params) }).template one<T>();
+        return flux::with_query(sb.db(), flux::statement_t { .text = sql, .params = std::move(params) }).template one<T>();
     }
 }
 
@@ -79,13 +79,13 @@ FLUXMT_TEST_CASE("psql read: array parameters round trip", "[psql]") {
 FLUXMT_TEST_CASE("psql read: numeric aggregates", "[psql]") {
     Sandbox sb;
 
-    flux::with_query(sb.db(), flux::statement_t { sb.sql("CREATE TABLE @.prices (price numeric(18, 2) NOT NULL)"), {} });
-    flux::with_query(sb.db(), flux::statement_t { sb.sql("INSERT INTO @.prices VALUES (1.25), (2.50)"), {} });
+    flux::with_query(sb.db(), flux::statement_t { .text = sb.sql("CREATE TABLE @.prices (price numeric(18, 2) NOT NULL)") });
+    flux::with_query(sb.db(), flux::statement_t { .text = sb.sql("INSERT INTO @.prices VALUES (1.25), (2.50)") });
 
     const auto sum = value_of<flux::decimal_t<2>>(sb, sb.sql("SELECT sum(price) FROM @.prices"));
     CHECK(sum.units == 375);
 
-    const auto mean = flux::with_query(sb.db(), flux::statement_t { sb.sql("SELECT avg(price) FROM @.prices"), {} });
+    const auto mean = flux::with_query(sb.db(), flux::statement_t { .text = sb.sql("SELECT avg(price) FROM @.prices") });
 
     CHECK(mean.one<double>() == 1.875);
 
@@ -107,8 +107,7 @@ FLUXMT_TEST_CASE("psql read: timestamp without zone is read as UTC", "[psql]") {
         tx.exec("SET LOCAL TIME ZONE 'Asia/Tokyo'");
 
         return flux::with_query(tx, flux::statement_t {
-            "SELECT TIMESTAMP '2026-11-24 12:30:00.5' AS plain, TIMESTAMPTZ '2026-11-24 12:30:00.5+00' AS zoned",
-            {}
+            .text = "SELECT TIMESTAMP '2026-11-24 12:30:00.5' AS plain, TIMESTAMPTZ '2026-11-24 12:30:00.5+00' AS zoned"
         });
     }, "zone");
 

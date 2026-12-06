@@ -114,7 +114,7 @@ namespace test::live::read {
 
     template<typename Target>
     auto raw(typename Target::Fixture& fx, std::string sql) {
-        return flux::with_query(Target::db(fx), flux::statement_t { std::move(sql), {} });
+        return flux::with_query(Target::db(fx), flux::statement_t { .text = std::move(sql) });
     }
 }
 
@@ -186,12 +186,12 @@ namespace test::live::read {
         const auto echo = "SELECT " + Target::param(1);
 
         CHECK_THROWS_AS(
-            flux::with_query(Target::db(fx), flux::statement_t { echo, { flux::Value(flux::value_map_t {}) } }),
+            flux::with_query(Target::db(fx), flux::statement_t { .text = echo, .params = { flux::Value(flux::value_map_t {}) } }),
             std::invalid_argument);
 
         if constexpr (!Target::native_arrays) {
             CHECK_THROWS_AS(
-                flux::with_query(Target::db(fx), flux::statement_t { echo, { flux::Value(flux::value_array_t { 1, 2 }) } }),
+                flux::with_query(Target::db(fx), flux::statement_t { .text = echo, .params = { flux::Value(flux::value_array_t { 1, 2 }) } }),
                 std::invalid_argument);
         }
     }

@@ -49,7 +49,7 @@ FLUXMT_TEST_CASE("sql context finish moves the text and parameters out", "[sql]"
 
     const auto statement = std::move(ctx).finish();
 
-    REQUIRE(statement == flux::statement_t{ "SELECT ?1", { 5 } });
+    REQUIRE(statement == flux::statement_t { .text = "SELECT ?1", .params = { 5 } });
 }
 
 FLUXMT_TEST_CASE("sql context rejects empty identifier parts", "[sql]") {

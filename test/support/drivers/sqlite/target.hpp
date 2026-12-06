@@ -62,7 +62,7 @@ namespace test::live {
         }
 
         static void run(Fixture& fx, std::string sql) {
-            flux::with_query(fx.db, flux::statement_t { std::move(sql), {} });
+            flux::with_query(fx.db, flux::statement_t { .text = std::move(sql) });
         }
 
         static void create_cells(Fixture& fx) {

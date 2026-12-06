@@ -38,7 +38,7 @@ FLUXMT_TEST_CASE("valkey with_query runs a raw statement as it is", "[valkey]") 
     Sandbox sb;
     const auto key = sb.key("hash");
 
-    flux::with_query(sb.db(), flux::statement_t{ "HSET $1 name $2",{ key, "alice"s } });
+    flux::with_query(sb.db(), flux::statement_t { .text = "HSET $1 name $2", .params = { key, "alice"s } });
 
     CHECK(sb.run({ "HGET", key, "name" }) == "alice"s);
 }
