@@ -12,7 +12,11 @@
     X(UnknownAnchor, "Anchor slot is not in the layout") \
     X(DuplicateSlot, "Slot is already in the layout") \
     X(ForeignSlot, "Slot is not part of this statement") \
-    X(SlotConflict, "Slots cannot be used together")
+    X(SlotConflict, "Slots cannot be used together") \
+    X(UnknownLabel, "No stored query with this label") \
+    X(MalformedQuery, "Stored query text is malformed") \
+    X(ArgumentMismatch, "Stored query arguments do not match its placeholders") \
+    X(NotPublished, "Stored queries are not published")
 
 
 // Implementation --------------------------------------------------------------

@@ -184,6 +184,7 @@ target_sources(fluxmt_query
         "src/fluxmt/query/context.cpp"
         "src/fluxmt/query/layout.cpp"
         "src/fluxmt/query/query.cpp"
+        "src/fluxmt/query/store.cpp"
 )
 
 target_link_libraries(fluxmt_query
