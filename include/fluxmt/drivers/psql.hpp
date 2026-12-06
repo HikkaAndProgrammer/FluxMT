@@ -6,6 +6,7 @@
 #include <fluxmt/drivers/psql/backend.hpp>
 #include <fluxmt/drivers/psql/column_type.hpp>
 #include <fluxmt/drivers/psql/connection.hpp>
+#include <fluxmt/drivers/psql/ddl.hpp>
 #include <fluxmt/drivers/psql/dialect.hpp>
 #include <fluxmt/drivers/psql/error.hpp>
 #include <fluxmt/drivers/psql/executor.hpp>
@@ -34,4 +35,18 @@ namespace flux::psql {
     using impl::psql::dialect;
     using impl::psql::postgres_dialect;
     using impl::psql::reserved_words;
+}
+
+
+namespace flux::psql::ddl {
+    using impl::psql::create_table;
+    using impl::psql::create_schema;
+    using impl::psql::schema_ddl;
+    using impl::psql::canonical_declaration;
+    using impl::psql::index_statements;
+    using impl::psql::extension_statements;
+
+    using impl::psql::table_declaration_t;
+    using impl::psql::table_declaration;
+    using impl::psql::table_declarations;
 }
