@@ -4,6 +4,7 @@
 
 #include <fluxmt/core.hpp>
 #include <fluxmt/drivers/psql/backend.hpp>
+#include <fluxmt/drivers/psql/column_type.hpp>
 #include <fluxmt/drivers/psql/connection.hpp>
 #include <fluxmt/drivers/psql/dialect.hpp>
 #include <fluxmt/drivers/psql/error.hpp>
