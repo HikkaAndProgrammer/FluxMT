@@ -136,6 +136,7 @@ target_sources(fluxmt_core
         "include/fluxmt/export.hpp"
 
         "src/fluxmt/core/error.cpp"
+		"src/fluxmt/core/log.cpp"
 		"src/fluxmt/core/numeric.cpp"
 		"src/fluxmt/core/scaled.cpp"
 		"src/fluxmt/core/text.cpp"
@@ -160,6 +161,7 @@ fluxmt_required_package(fluxmt_core boost_uuid Boost::uuid)
 target_link_libraries(fluxmt_core
     PUBLIC
         erslib::core
+        erslib::logging
 )
 
 target_compile_options(fluxmt_core

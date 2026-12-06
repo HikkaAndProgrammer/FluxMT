@@ -330,3 +330,17 @@ FLUXMT_TEST_CASE("stored query ref reuses its prepared text until the catalog ch
     REQUIRE(third);
     CHECK(third->get() != on_lite->get());
 }
+
+
+// Label -----------------------------------------------------------------------
+
+FLUXMT_TEST_CASE("stored query labels its statement with its label", "[query][store]") {
+    Fixture f;
+    f.write("_common/queries/user/find.sql", "SELECT 1 WHERE id = $1");
+    f.reload();
+
+    const auto r = f.store.ref("user.find").bind(1).to_statement(pg);
+
+    REQUIRE(r);
+    CHECK(r->label == "user.find");
+}

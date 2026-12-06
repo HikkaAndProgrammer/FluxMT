@@ -45,10 +45,10 @@ FLUXMT_TEST_CASE("valkey to_argv mixes words and parameters", "[valkey]") {
 }
 
 FLUXMT_TEST_CASE("valkey to_argv refuses broken placeholders", "[valkey]") {
-    CHECK_THROWS_AS(vk::to_argv({ "GET $0",{ "k"s } }), std::invalid_argument);
-    CHECK_THROWS_AS(vk::to_argv({ "GET $2",{ "k"s } }), std::invalid_argument);
-    CHECK_THROWS_AS(vk::to_argv({ "GET $1x",{ "k"s } }), std::invalid_argument);
-    CHECK_THROWS_AS(vk::to_argv({ "   ",{} }), std::invalid_argument);
+    CHECK_THROWS_AS(vk::to_argv({ .text = "GET $0", .params = { "k"s } }), std::invalid_argument);
+    CHECK_THROWS_AS(vk::to_argv({ .text = "GET $2", .params = { "k"s } }), std::invalid_argument);
+    CHECK_THROWS_AS(vk::to_argv({ .text = "GET $1x", .params = { "k"s } }), std::invalid_argument);
+    CHECK_THROWS_AS(vk::to_argv({ .text = "   " }), std::invalid_argument);
 }
 
 

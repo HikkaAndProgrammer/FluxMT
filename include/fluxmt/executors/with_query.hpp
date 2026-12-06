@@ -17,14 +17,14 @@
 namespace flux::impl {
     struct with_query_fn {
         template<IsExecutor NativeTx, IsStatementSource Source>
-        executor_result_t<NativeTx> operator()(NativeTx& tx, const Source& source) const {
+        executor_result_t<NativeTx> operator()(NativeTx& tx, const Source& source, std::string_view label = {}) const {
             auto statement = build_statement<NativeTx>(source).or_throw();
-            return run_statement(tx, statement);
+            return run_statement(tx, statement, label);
         }
 
         template<IsBackend Backend, IsExecutor NativeTx, IsStatementSource Source>
-        executor_result_t<NativeTx> operator()(Tx<Backend, NativeTx>& tx, const Source& source) const {
-            return (*this)(tx.native(), source);
+        executor_result_t<NativeTx> operator()(Tx<Backend, NativeTx>& tx, const Source& source, std::string_view label = {}) const {
+            return (*this)(tx.native(), source, label);
         }
 
         template<IsConnectable Backend, IsStatementSource Source>
@@ -37,7 +37,7 @@ namespace flux::impl {
             auto statement = build_statement<native>(source).or_throw();
 
             return with_tx(lease, [&](native& tx) {
-                return run_statement(tx, statement);
+                return run_statement(tx, statement, opts.label);
             }, opts);
         }
 
@@ -59,7 +59,7 @@ namespace flux::impl {
             auto statement = build_statement<native>(source).or_throw();
 
             return with_tx(pool, [&](native& tx) {
-                return run_statement(tx, statement);
+                return run_statement(tx, statement, opts.label);
             }, opts);
         }
 
@@ -86,7 +86,7 @@ namespace flux::impl {
                 return R(std::move(statement).extract_error());
 
             return try_invoke<executor_backend_t<NativeTx>>([&] {
-                return run_statement(tx, *statement);
+                return run_statement(tx, *statement, label);
             }, label);
         }
 
@@ -103,7 +103,7 @@ namespace flux::impl {
                 return R(std::move(statement).extract_error());
 
             return try_with_tx(lease, [&](native& tx) {
-                return with_query(tx, *statement);
+                return with_query(tx, *statement, opts.label);
             }, opts);
         }
 
@@ -128,7 +128,7 @@ namespace flux::impl {
                 return R(std::move(statement).extract_error());
 
             return try_with_tx(pool, [&](native& tx) {
-                return with_query(tx, *statement);
+                return with_query(tx, *statement, opts.label);
             }, opts);
         }
 

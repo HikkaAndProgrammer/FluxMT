@@ -14,6 +14,7 @@ macro(fluxmt_provide_erslib)
 		message(STATUS "fluxmt: fetching erslib ${FLUXMT_ERSLIB_TAG}")
 
 		set(ERSLIB_ENABLE_REFLECTION ON)
+		set(ERSLIB_BUILD_LOGGING ON)
 		set(ERSLIB_BUILD_TESTS OFF)
 		set(ERSLIB_INSTALL ${FLUXMT_INSTALL})
 
@@ -29,6 +30,10 @@ macro(fluxmt_provide_erslib)
 
 	if(NOT "ERSLIB_HAS_REFLECTION" IN_LIST _fluxmt_erslib_defs)
 		message(FATAL_ERROR "fluxmt needs erslib built with ERSLIB_ENABLE_REFLECTION=ON.")
+	endif()
+
+	if(NOT TARGET erslib::logging)
+		message(FATAL_ERROR "fluxmt needs erslib built with ERSLIB_BUILD_LOGGING=ON.")
 	endif()
 
 	unset(_fluxmt_erslib_defs)

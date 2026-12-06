@@ -1,7 +1,10 @@
 #pragma once
 
 // std
+#include <chrono>
 #include <concepts>
+#include <exception>
+#include <string_view>
 #include <type_traits>
 
 // ers
@@ -9,6 +12,7 @@
 
 // fluxmt
 #include <fluxmt/core/backend.hpp>
+#include <fluxmt/core/log.hpp>
 #include <fluxmt/core/read/query_result.hpp>
 #include <fluxmt/core/tx.hpp>
 #include <fluxmt/query/dialect.hpp>
@@ -65,8 +69,44 @@ namespace flux::impl {
 
 namespace flux::impl {
     template<IsExecutor NativeTx>
-    executor_result_t<NativeTx> run_statement(NativeTx& tx, const statement_t& statement) {
-        return executor_result_t<NativeTx>(ext::executor_traits<NativeTx>::exec(tx, statement));
+    executor_result_t<NativeTx> run_statement(NativeTx& tx, const statement_t& statement, std::string_view label = {}) {
+        using traits = ext::executor_traits<NativeTx>;
+
+
+        auto hook = log_hook();
+        if (!hook)
+            return executor_result_t<NativeTx>(traits::exec(tx, statement));
+
+
+        log_t entry {
+            .backend = ext::backend_traits<executor_backend_t<NativeTx>>::name,
+            .label   = statement.label.empty() ? label : std::string_view(statement.label),
+            .text    = statement.text,
+            .params  = statement.params.size(),
+        };
+
+        auto started = std::chrono::steady_clock::now();
+
+        auto finish = [&](std::string_view error) {
+            entry.duration = std::chrono::steady_clock::now() - started;
+            entry.error = error;
+
+            emit_log(*hook, entry);
+        };
+
+
+        try {
+            auto result = executor_result_t<NativeTx>(traits::exec(tx, statement));
+
+            finish({});
+            return result;
+        } catch (const std::exception& e) {
+            finish(e.what());
+            throw;
+        } catch (...) {
+            finish("unknown error");
+            throw;
+        }
     }
 
     template<IsExecutor NativeTx, IsStatementSource Source>

@@ -352,6 +352,7 @@ ers::Result<flux::impl::statement_t> flux::impl::BoundQuery::to_statement(const 
     }
 
     return statement_t {
+        .label  = std::string(_ref.label()),
         .text   = *prepared->text,
         .params = _params
     };
