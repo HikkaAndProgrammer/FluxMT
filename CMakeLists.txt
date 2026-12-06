@@ -145,6 +145,13 @@ target_sources(fluxmt_core
 
 		"src/fluxmt/read/value.cpp"
 
+		"src/fluxmt/migration/canonical.cpp"
+
+		"src/fluxmt/query/context.cpp"
+		"src/fluxmt/query/layout.cpp"
+		"src/fluxmt/query/query.cpp"
+		"src/fluxmt/query/store.cpp"
+
 		"src/fluxmt/traits/bool.cpp"
 		"src/fluxmt/traits/bytes.cpp"
 		"src/fluxmt/traits/date.cpp"
@@ -155,11 +162,6 @@ target_sources(fluxmt_core
 		"src/fluxmt/traits/time.cpp"
 		"src/fluxmt/traits/uuid.cpp"
 		"src/fluxmt/traits/value.cpp"
-
-		"src/fluxmt/query/context.cpp"
-		"src/fluxmt/query/layout.cpp"
-		"src/fluxmt/query/query.cpp"
-		"src/fluxmt/query/store.cpp"
 
 		"src/fluxmt/sql/context.cpp"
 		"src/fluxmt/sql/identifier.cpp"
