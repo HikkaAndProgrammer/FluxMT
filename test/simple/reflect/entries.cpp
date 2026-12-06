@@ -48,7 +48,6 @@ struct flux::impl::Declaration<order_t> : Table<"orders", shop_t> {
     Fk<"user_id", "users", "id", EActionOnDelete::Cascade> orders_user_fk;
     Check<"status <> ''"> orders_status_check;
     Default<"status", ers::fixed_string("new")> status_default;
-    Index<EIndexMethod::Gin, "status gin_trgm_ops", "status <> ''"> orders_status_trgm;
 };
 
 
@@ -68,7 +67,6 @@ static_assert(impl::IsEntryOf<impl::Fk<"a", "b", "c">, impl::EType::Fk>);
 static_assert(impl::IsEntryOf<impl::Check<"a > 0">, impl::EType::Check>);
 static_assert(impl::IsEntryOf<impl::Default<"a", 0>, impl::EType::Default>);
 static_assert(impl::IsEntryOf<impl::Identity<"a">, impl::EType::Identity>);
-static_assert(impl::IsEntryOf<impl::Index<impl::EIndexMethod::Hash, "a">, impl::EType::Index>);
 static_assert(!impl::IsEntryOf<impl::Pk<"id">, impl::EType::Unique>);
 static_assert(!impl::IsEntryOf<int, impl::EType::Pk>);
 
@@ -100,18 +98,11 @@ static_assert(!impl::IsRawSql<int>);
 
 static_assert(impl::Identity<"id">::field == "id");
 
-using index_t = impl::Index<impl::EIndexMethod::Gin, "title gin_trgm_ops", "title <> ''">;
-static_assert(index_t::method == impl::EIndexMethod::Gin);
-static_assert(index_t::expression == "title gin_trgm_ops");
-static_assert(index_t::where == "title <> ''");
-static_assert(impl::Index<impl::EIndexMethod::BTree, "id">::where.empty());
-
 static_assert(impl::entry_columns<impl::Pk<"a", "b">>.size() == 2);
 static_assert(impl::entry_columns<fk_t>.size() == 1);
 static_assert(impl::entry_columns<fk_t>[0] == "user_id");
 static_assert(impl::entry_columns<impl::Default<"a", 0>>[0] == "a");
 static_assert(impl::entry_columns<impl::Check<"a > 0">>.empty());
-static_assert(impl::entry_columns<index_t>.empty());
 static_assert(impl::entry_references<fk_t>.size() == 1);
 static_assert(impl::entry_references<fk_t>[0] == "users");
 static_assert(impl::entry_references<impl::Pk<"id">>.empty());
@@ -122,19 +113,13 @@ constexpr auto declared = std::define_static_array(
     std::meta::nonstatic_data_members_of(^^impl::Declaration<order_t>, std::meta::access_context::current())
 );
 
-static_assert(declared.size() == 7);
+static_assert(declared.size() == 6);
 static_assert(std::meta::identifier_of(declared[0]) == "orders_pk");
 static_assert(std::meta::identifier_of(declared[3]) == "orders_user_fk");
-static_assert(std::meta::identifier_of(declared[6]) == "orders_status_trgm");
+static_assert(std::meta::identifier_of(declared[5]) == "status_default");
 
 
 // Tests -----------------------------------------------------------------------
-
-FLUXMT_TEST_CASE("entries: index method is spelled in lower case", "[core]") {
-    CHECK(ers::enum_utils::to_string(impl::EIndexMethod::BTree) == "btree");
-    CHECK(ers::enum_utils::to_string(impl::EIndexMethod::Gin) == "gin");
-    CHECK(ers::enum_utils::to_string(impl::EIndexMethod::Brin) == "brin");
-}
 
 FLUXMT_TEST_CASE("entries: a declaration is a table plus its entries", "[core]") {
     CHECK(impl::Declaration<order_t>::name == "orders");

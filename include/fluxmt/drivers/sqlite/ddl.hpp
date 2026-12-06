@@ -32,7 +32,6 @@ namespace flux::ext {
 
 namespace flux::impl::sqlite {
     using shared::constraint_context;
-    using shared::index_context;
 
     using shared::field_list;
     using shared::join;
@@ -49,11 +48,6 @@ namespace flux::impl::sqlite {
     concept IsColumnDdl = requires {
         { E::field } -> std::convertible_to<std::string_view>;
         { ext::sqlite_ddl<E>::column() } -> std::convertible_to<std::string>;
-    };
-
-    template<typename E>
-    concept IsIndexDdl = requires(const index_context& ctx) {
-        { ext::sqlite_ddl<E>::index(ctx) } -> std::convertible_to<std::string>;
     };
 }
 
@@ -101,23 +95,6 @@ template<typename E>
 struct flux::ext::sqlite_ddl<E> {
     static consteval std::string column() {
         return " DEFAULT " + impl::sqlite::sql_literal(E::value);
-    }
-};
-
-template<typename E>
-    requires flux::impl::IsEntryOf<E, flux::impl::EType::Index>
-struct flux::ext::sqlite_ddl<E> {
-    static_assert(E::method == flux::impl::EIndexMethod::BTree, "SQLite supports btree indexes only.");
-
-    static consteval std::string index(const impl::sqlite::index_context& ctx) {
-        std::string out = "CREATE INDEX IF NOT EXISTS " + std::string(ctx.name)
-            + " ON " + std::string(ctx.table)
-            + " (" + std::string(E::expression) + ')';
-
-        if constexpr (!E::where.empty())
-            out += " WHERE " + std::string(E::where);
-
-        return out;
     }
 };
 
@@ -198,43 +175,4 @@ namespace flux::impl::sqlite {
 
         return std::define_static_string(join(lines, "\n"));
     }
-}
-
-
-// Indexes ---------------------------------------------------------------------
-
-namespace flux::impl::sqlite {
-    template<IsEntity T>
-    consteval size_t index_count() {
-        size_t out = 0;
-
-        template for (constexpr auto it : declaration_list<T>) {
-            if constexpr (IsIndexDdl<entry_type<it>>)
-                ++out;
-        }
-
-        return out;
-    }
-
-    template<IsEntity T>
-    consteval auto build_index_statements() {
-        std::array<std::string_view, index_count<T>()> out {};
-        size_t i = 0;
-
-        template for (constexpr auto it : declaration_list<T>) {
-            using entry = entry_type<it>;
-
-            if constexpr (IsIndexDdl<entry>) {
-                out[i++] = std::define_static_string(ext::sqlite_ddl<entry>::index({
-                    .name  = ers::meta::name_v<it>,
-                    .table = table_name<T>
-                }));
-            }
-        }
-
-        return out;
-    }
-
-    template<IsEntity T>
-    constexpr auto index_statements = build_index_statements<T>();
 }

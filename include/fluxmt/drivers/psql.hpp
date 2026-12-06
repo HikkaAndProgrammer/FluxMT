@@ -43,7 +43,6 @@ namespace flux::psql::ddl {
     using impl::psql::create_schema;
     using impl::psql::schema_ddl;
     using impl::psql::canonical_declaration;
-    using impl::psql::index_statements;
     using impl::psql::extension_statements;
 
     using impl::psql::table_declaration_t;

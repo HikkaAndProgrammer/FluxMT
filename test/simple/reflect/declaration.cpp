@@ -42,7 +42,6 @@ struct flux::reflect::Declaration<shop::Order> : Table<"orders", shop::Schema> {
     Fk<"user_id", "users", "id", EActionOnDelete::Cascade> orders_user_fk;
     Check<"status <> ''"> orders_status_check;
     Default<"status", ers::fixed_string("new")> status_default;
-    Index<EIndexMethod::Gin, "status gin_trgm_ops"> orders_status_trgm;
 };
 
 
@@ -64,11 +63,6 @@ static_assert(std::is_same_v<flux::reflect::EActionOnDelete, flux::impl::EAction
 static_assert(std::is_same_v<flux::reflect::Default<"a", 0>, flux::impl::Default<"a", 0>>);
 static_assert(std::is_same_v<flux::reflect::Identity<"a">, flux::impl::Identity<"a">>);
 
-static_assert(std::is_same_v<
-    flux::reflect::Index<flux::reflect::EIndexMethod::Gin, "a">,
-    flux::impl::Index<flux::impl::EIndexMethod::Gin, "a">
->);
-
 static_assert(std::is_same_v<decltype(flux::reflect::raw_sql<"now()">), decltype(flux::impl::raw_sql<"now()">)>);
 static_assert(std::is_same_v<decltype(flux::reflect::Column<"a", "b">), decltype(flux::Column<"a", "b">)>);
 static_assert(std::is_same_v<decltype(flux::reflect::Skip), decltype(flux::Skip)>);
@@ -85,9 +79,9 @@ constexpr auto declared = std::define_static_array(
     )
 );
 
-static_assert(declared.size() == 6);
+static_assert(declared.size() == 5);
 static_assert(std::meta::identifier_of(declared[0]) == "orders_pk");
-static_assert(std::meta::identifier_of(declared[5]) == "orders_status_trgm");
+static_assert(std::meta::identifier_of(declared[4]) == "status_default");
 
 static_assert(flux::impl::column_count<shop::Order> == 3);
 static_assert(!flux::impl::has_column<shop::Order>("cache"));

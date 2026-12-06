@@ -21,12 +21,6 @@ namespace flux::impl::shared {
         std::string_view schema;
     };
 
-    struct index_context {
-        std::string_view name;
-        std::string_view table;
-    };
-
-
     template<ers::fixed_string Name, bool Nullable = false>
     struct sql_column {
         static constexpr std::string_view name = Name.to_sv();

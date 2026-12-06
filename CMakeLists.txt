@@ -201,12 +201,12 @@ list(APPEND FLUXMT_TARGETS fluxmt_core)
 
 
 #----------------------------------------------------------------------------------------------------------------------
-# fluxmt::query, fluxmt::sql, fluxmt::executors
+# fluxmt::query, fluxmt::sql, fluxmt::executors, fluxmt::read, fluxmt::reflect, fluxmt::traits, fluxmt::migration
 #----------------------------------------------------------------------------------------------------------------------
 
 
 # One library: these modules are part of fluxmt::core, the names stay as aliases of it.
-foreach(NAME IN ITEMS query sql executors)
+foreach(NAME IN ITEMS query sql executors read reflect traits migration)
     add_library(fluxmt_${NAME} INTERFACE)
     add_library(fluxmt::${NAME} ALIAS fluxmt_${NAME})
 

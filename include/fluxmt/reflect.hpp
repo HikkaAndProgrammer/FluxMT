@@ -27,8 +27,6 @@ namespace flux::reflect {
     using impl::Default;
     using impl::Identity;
 
-    using impl::Index;
-    using impl::EIndexMethod;
 
     using impl::raw_sql;
 

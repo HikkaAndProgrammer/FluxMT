@@ -18,7 +18,6 @@ namespace flux::impl::EType {
 
     struct Default {};
     struct Identity {};
-    struct Index {};
 }
 
 

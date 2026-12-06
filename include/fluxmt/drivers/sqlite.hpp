@@ -48,5 +48,4 @@ namespace flux::sqlite {
 namespace flux::sqlite::ddl {
     using impl::sqlite::create_table;
     using impl::sqlite::canonical_declaration;
-    using impl::sqlite::index_statements;
 }
