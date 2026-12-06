@@ -29,7 +29,7 @@ namespace flux::impl::shared {
 
 
     template<std::ranges::input_range R>
-    consteval std::string join(const R& what, std::string_view separator) {
+    consteval std::string join_text(const R& what, std::string_view separator) {
         std::string out;
         bool first = true;
 
@@ -45,7 +45,7 @@ namespace flux::impl::shared {
     }
 
     consteval std::string field_list(std::span<const std::string_view> what) {
-        return '(' + join(what, ", ") + ')';
+        return '(' + join_text(what, ", ") + ')';
     }
 
     consteval std::string_view on_delete_text(EActionOnDelete what) {

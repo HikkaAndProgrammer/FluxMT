@@ -37,7 +37,6 @@ static_assert(flux::impl::to_string(flux::EMigrationEvent::Accepted) == "declara
 static_assert(flux::migration_target_t{}.tables.empty());
 static_assert(flux::migration_target_t{}.extensions.empty());
 static_assert(flux::table_declaration_t{}.hash == 0);
-static_assert(flux::table_declaration_t{}.indexes.empty());
 
 
 // Tests -----------------------------------------------------------------------

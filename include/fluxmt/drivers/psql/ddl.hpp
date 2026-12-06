@@ -41,7 +41,7 @@ namespace flux::impl::psql {
     using shared::constraint_context;
 
     using shared::field_list;
-    using shared::join;
+    using shared::join_text;
     using shared::on_delete_text;
     using shared::sql_literal;
 
@@ -162,7 +162,7 @@ namespace flux::impl::psql {
             it.insert(0, "    ");
 
         return std::define_static_string(
-            "CREATE TABLE IF NOT EXISTS " + std::string(qualified_name<T>) + " (\n" + join(lines, ",\n") + "\n)"
+            "CREATE TABLE IF NOT EXISTS " + std::string(qualified_name<T>) + " (\n" + join_text(lines, ",\n") + "\n)"
         );
     }
 
@@ -171,7 +171,7 @@ namespace flux::impl::psql {
         auto lines = table_definitions<T>();
         std::ranges::sort(lines);
 
-        return std::define_static_string(join(lines, "\n"));
+        return std::define_static_string(join_text(lines, "\n"));
     }
 }
 

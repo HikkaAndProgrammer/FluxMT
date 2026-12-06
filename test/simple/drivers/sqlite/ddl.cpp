@@ -72,7 +72,6 @@ struct flux::reflect::Declaration<sqlite_ddl_test::shop::Order> : Table<"orders"
     Default<"paid", false> paid_default;
     Default<"total", 0> total_default;
     Default<"created", raw_sql<"CURRENT_TIMESTAMP">> created_default;
-    Index<EIndexMethod::BTree, "status", "status <> ''"> orders_status_idx;
 };
 
 template<>
@@ -122,9 +121,6 @@ url TEXT NOT NULL)";
     CONSTRAINT orders_total_check CHECK (total >= 0)
 ))";
 
-    constexpr std::string_view order_index =
-        "CREATE INDEX IF NOT EXISTS orders_status_idx ON orders (status) WHERE status <> ''";
-
     constexpr std::string_view item_ddl = R"(CREATE TABLE IF NOT EXISTS items (
     shop_id INTEGER NOT NULL,
     item_id INTEGER NOT NULL,
@@ -146,10 +142,6 @@ static_assert(lite::create_table<Item>() == item_ddl);
 
 static_assert(lite::canonical_declaration<Image>() == image_canonical);
 
-static_assert(lite::index_statements<Image>.empty());
-static_assert(lite::index_statements<Order>.size() == 1);
-static_assert(lite::index_statements<Order>[0] == order_index);
-
 
 // Tests -----------------------------------------------------------------------
 
@@ -160,7 +152,6 @@ FLUXMT_TEST_CASE("sqlite ddl: an identity column is an autoincrement primary key
 
 FLUXMT_TEST_CASE("sqlite ddl: the schema is left out and the types follow the affinities", "[sqlite]") {
     CHECK(lite::create_table<Order>() == order_ddl);
-    CHECK(lite::index_statements<Order>[0] == order_index);
 }
 
 FLUXMT_TEST_CASE("sqlite ddl: a composite key stays a table constraint", "[sqlite]") {

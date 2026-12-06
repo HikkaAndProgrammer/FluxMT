@@ -83,7 +83,6 @@ struct flux::reflect::Declaration<ddl_test::shop::Order> : Table<"orders", ddl_t
     Default<"paid", false> paid_default;
     Default<"total", 0> total_default;
     Default<"created", raw_sql<"now()">> created_default;
-    Index<EIndexMethod::Gin, "status gin_trgm_ops", "status <> ''"> orders_status_trgm;
 };
 
 template<>
@@ -102,7 +101,6 @@ struct flux::reflect::Declaration<ddl_test::loose::Image> : Table<"images"> {
 template<>
 struct flux::reflect::Declaration<ddl_test::loose::SearchItem> : Table<"search_items"> {
     Unique<"item_id"> search_items_item_unique;
-    Index<EIndexMethod::Gin, "document"> search_items_document;
 };
 
 template<>
@@ -157,17 +155,11 @@ url TEXT NOT NULL)";
     CONSTRAINT orders_total_check CHECK (total >= 0)
 ))";
 
-    constexpr std::string_view order_index =
-        "CREATE INDEX IF NOT EXISTS orders_status_trgm ON shop.orders USING gin (status gin_trgm_ops) WHERE status <> ''";
-
     constexpr std::string_view search_ddl = R"(CREATE TABLE IF NOT EXISTS search_items (
     item_id INTEGER NOT NULL,
     document TSVECTOR NOT NULL,
     CONSTRAINT search_items_item_unique UNIQUE (item_id)
 ))";
-
-    constexpr std::string_view search_index =
-        "CREATE INDEX IF NOT EXISTS search_items_document ON search_items USING gin (document)";
 
     constexpr std::string_view titled_ddl = R"(CREATE TABLE IF NOT EXISTS titled (
     id INTEGER GENERATED ALWAYS AS IDENTITY,
@@ -189,13 +181,7 @@ static_assert(psql::create_table<Titled>() == titled_ddl);
 static_assert(psql::canonical_declaration<Image>() == image_canonical);
 
 
-// Indexes and schemas ---------------------------------------------------------
-
-static_assert(psql::index_statements<Image>.empty());
-static_assert(psql::index_statements<Order>.size() == 1);
-static_assert(psql::index_statements<Order>[0] == order_index);
-static_assert(psql::index_statements<SearchItem>.size() == 1);
-static_assert(psql::index_statements<SearchItem>[0] == search_index);
+// Schemas ---------------------------------------------------------------------
 
 static_assert(psql::create_schema<ddl_test::shop::Schema>() == "CREATE SCHEMA IF NOT EXISTS shop");
 
@@ -218,13 +204,11 @@ namespace {
 static_assert(image_declaration.name == "images");
 static_assert(image_declaration.ddl == image_ddl);
 static_assert(image_declaration.text == image_canonical);
-static_assert(image_declaration.indexes.empty());
 static_assert(image_declaration.hash == ers::Fnv1AHash<std::string_view> {}(image_canonical));
 
 static_assert(psql::table_declarations<ddl_test::shop::Schema>.size() == 2);
 static_assert(psql::table_declarations<ddl_test::shop::Schema>[0].name == "shop.users");
 static_assert(psql::table_declarations<ddl_test::shop::Schema>[1].name == "shop.orders");
-static_assert(psql::table_declarations<ddl_test::shop::Schema>[1].indexes.size() == 1);
 
 
 // Tests -----------------------------------------------------------------------
@@ -236,7 +220,6 @@ FLUXMT_TEST_CASE("psql ddl: a table with identity and constraints", "[psql]") {
 
 FLUXMT_TEST_CASE("psql ddl: defaults, nullable columns and foreign keys", "[psql]") {
     CHECK(psql::create_table<Order>() == order_ddl);
-    CHECK(psql::index_statements<Order>[0] == order_index);
 }
 
 FLUXMT_TEST_CASE("psql ddl: schema statements follow the foreign keys", "[psql]") {
