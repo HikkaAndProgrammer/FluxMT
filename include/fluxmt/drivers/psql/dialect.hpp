@@ -15,12 +15,31 @@
 
 
 namespace flux::impl::psql {
+    inline constexpr function_rule_t json_object_as_build {
+        .name     = "json_object",
+        .spelling = { .text = "jsonb_build_object" },
+    };
+
+    inline constexpr function_rule_t json_array_as_build {
+        .name     = "json_array",
+        .spelling = { .text = "jsonb_build_array" },
+    };
+
+    inline constexpr function_rules_t postgres_functions {
+        json_object_as_build,
+        json_array_as_build,
+    };
+}
+
+
+namespace flux::impl::psql {
     inline constexpr syntax_t postgres_syntax {
         .cast        = &syntax::cast_postfix,
         .ilike       = &syntax::ilike_operator,
         .any         = &syntax::any_native,
         .excluded    = &syntax::excluded_table,
         .empty_array = &syntax::empty_array_cardinality,
+        .functions   = postgres_functions,
     };
 
 

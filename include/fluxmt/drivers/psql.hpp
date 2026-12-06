@@ -8,6 +8,8 @@
 #include <fluxmt/drivers/psql/dialect.hpp>
 #include <fluxmt/drivers/psql/error.hpp>
 #include <fluxmt/drivers/psql/executor.hpp>
+#include <fluxmt/drivers/psql/expressions/json.hpp>
+#include <fluxmt/drivers/psql/expressions/search.hpp>
 #include <fluxmt/drivers/psql/options.hpp>
 #include <fluxmt/drivers/psql/orm.hpp>
 #include <fluxmt/drivers/psql/params.hpp>

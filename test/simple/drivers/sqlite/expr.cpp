@@ -5,7 +5,11 @@
 #include <string>
 #include <vector>
 
+// ers
+#include <erslib/contrib/json.hpp>
+
 // fluxmt
+#include <fluxmt/core/traits/json.hpp>
 #include <fluxmt/sql.hpp>
 #include <fluxmt/drivers/sqlite.hpp>
 
@@ -80,4 +84,38 @@ FLUXMT_TEST_CASE("sqlite expr any_or_empty keeps every row for an empty array", 
     REQUIRE(any_or_empty(col("id"), std::vector<int>{ 1, 2 }).render(ctx));
     CHECK(ctx.text == "FALSE OR id IN (?1, ?2)");
     CHECK(ctx.params() == std::vector<flux::Value>{ 1, 2 });
+}
+
+
+// Json ------------------------------------------------------------------------
+
+FLUXMT_TEST_CASE("sqlite expr reads a json field", "[sqlite][json]") {
+    CHECK(sql_of(json_get(col("doc"), "name")) == "doc -> CAST(?1 AS text)");
+    CHECK(sql_of(json_get(col("doc"), 0)) == "doc -> CAST(?1 AS integer)");
+    CHECK(sql_of(json_text(col("doc"), "name")) == "doc ->> CAST(?1 AS text)");
+    CHECK(sql_of(json_get(col("doc"), col("k"))) == "doc -> k");
+}
+
+FLUXMT_TEST_CASE("sqlite expr compares a json field without extra brackets", "[sqlite][json]") {
+    CHECK(sql_of(json_text(col("doc"), "name") == "ann") == "doc ->> CAST(?1 AS text) = ?2");
+}
+
+FLUXMT_TEST_CASE("sqlite expr brackets a json field of a json field", "[sqlite][json]") {
+    CHECK(sql_of(json_get(json_get(col("doc"), "a"), "b")) == "(doc -> CAST(?1 AS text)) -> CAST(?2 AS text)");
+}
+
+FLUXMT_TEST_CASE("sqlite expr keeps the json builder names", "[sqlite][json]") {
+    CHECK(sql_of(json_object(col("k"), col("v"))) == "json_object(k, v)");
+    CHECK(sql_of(json_object("k", col("id"))) == "json_object(?1, id)");
+    CHECK(sql_of(json_array(1, 2)) == "json_array(?1, ?2)");
+}
+
+FLUXMT_TEST_CASE("sqlite expr sends a json document as one parameter", "[sqlite][json]") {
+    flux::ext::SqlContext ctx(flux::sqlite::dialect());
+
+    REQUIRE((col("doc") == utl::from_string<utl::Json>(R"({"a":1})")).render(ctx));
+    CHECK(ctx.text == "doc = ?1");
+
+    REQUIRE(ctx.params().size() == 1);
+    CHECK(ctx.params()[0] == flux::Value(flux::custom_value_t { .type = "json", .text = R"({"a":1})" }));
 }

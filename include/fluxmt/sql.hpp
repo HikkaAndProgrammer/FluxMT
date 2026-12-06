@@ -8,14 +8,16 @@
 #include <fluxmt/sql/context.hpp>
 #include <fluxmt/sql/dialect.hpp>
 #include <fluxmt/sql/error_code.hpp>
+#include <fluxmt/sql/identifier.hpp>
+#include <fluxmt/sql/syntax.hpp>
+
 #include <fluxmt/sql/expr/aggregate.hpp>
 #include <fluxmt/sql/expr/array.hpp>
 #include <fluxmt/sql/expr/expr.hpp>
 #include <fluxmt/sql/expr/functions.hpp>
+#include <fluxmt/sql/expr/json.hpp>
 #include <fluxmt/sql/expr/named.hpp>
 #include <fluxmt/sql/expr/operators.hpp>
-#include <fluxmt/sql/identifier.hpp>
-#include <fluxmt/sql/syntax.hpp>
 
 #include <fluxmt/sql/slots/column.hpp>
 #include <fluxmt/sql/slots/conflict.hpp>
