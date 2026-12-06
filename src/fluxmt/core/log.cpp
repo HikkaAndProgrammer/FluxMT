@@ -2,6 +2,7 @@
 
 // std
 #include <chrono>
+#include <format>
 #include <string>
 
 // quill
@@ -67,7 +68,7 @@ flux::log_fn flux::impl::log_to(quill::Logger* logger) {
 
 flux::impl::log_fn flux::impl::log_to_file(const ers::fs::path& path) {
     return log_to(ers::logging::make_logger({
-        .name              = "fluxmt.sql",
+        .name              = std::format("fluxmt.sql:{}", path.generic_string()),
         .file              = path,
         .pattern           = "%(time) %(message)",
         .timestamp         = "%Y-%m-%dT%H:%M:%S.%Qms",

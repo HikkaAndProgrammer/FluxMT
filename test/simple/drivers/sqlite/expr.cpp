@@ -106,7 +106,7 @@ FLUXMT_TEST_CASE("sqlite expr brackets a json field of a json field", "[sqlite][
 
 FLUXMT_TEST_CASE("sqlite expr keeps the json builder names", "[sqlite][json]") {
     CHECK(sql_of(json_object(col("k"), col("v"))) == "json_object(k, v)");
-    CHECK(sql_of(json_object("k", col("id"))) == "json_object(?1, id)");
+    CHECK(sql_of(json_object("k", col("id"))) == "json_object(CAST(?1 AS text), id)");
     CHECK(sql_of(json_array(1, 2)) == "json_array(?1, ?2)");
 }
 

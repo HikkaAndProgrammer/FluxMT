@@ -125,6 +125,7 @@ FLUXMT_TEST_CASE("psql expr binds the key of a json field as a parameter", "[psq
 
 FLUXMT_TEST_CASE("psql expr spells the json builders its own way", "[psql][json]") {
     CHECK(sql_of(json_object(col("k"), col("v"))) == "jsonb_build_object(k, v)");
+    CHECK(sql_of(json_object("k", col("id"))) == "jsonb_build_object($1::text, id)");
     CHECK(sql_of(json_array(1, 2)) == "jsonb_build_array($1, $2)");
 }
 

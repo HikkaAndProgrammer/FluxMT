@@ -72,7 +72,10 @@
 | `greatest(a, b, ...)` and `least(...)`           | native                                                      | `max(a, b)` and `min(a, b)`    | n/a                              |
 | Other function names                             | kept as written                                             | kept as written                | n/a                              |
 | Native array type                                | yes                                                         | no                             | n/a                              |
-| JSON and full text search                        | planned                                                     | not supported                  | n/a                              |
+| JSON field access `->`, `->>`                    | `doc -> $1::text`                                           | `doc -> CAST(?1 AS text)` (SQLite 3.38+) | n/a                    |
+| `json_object`, `json_array`                      | `jsonb_build_object`, `jsonb_build_array`                   | `json_object`, `json_array`    | n/a                              |
+| JSON containment, key and path tests             | `@>`, `jsonb_exists*`, `jsonb_extract_path*`                | not supported                  | n/a                              |
+| Full text search                                 | `to_tsvector`, `@@`, `ts_rank`, `*_tsquery`                 | not supported (FTS5 is another model) | n/a                       |
 
 \* Refused at compile time, or `ForeignSlot` through an erased query
 
@@ -94,6 +97,7 @@ A command of a Valkey target is a line of words, `SET $1 $2`, and each `$N` is o
 | array (`value_array_t`)            | as one `{...}` text parameter        | `std::invalid_argument`, use `ANY` | `std::invalid_argument` |
 | map (`value_map_t`)                | `std::invalid_argument`, send jsonb  | `std::invalid_argument`            | `std::invalid_argument` |
 | custom (`custom_value_t`)          | its text                             | text                               | its text                |
+| JSON (`utl::Json`)                 | as text, the server casts it         | text                               | its text                |
 | Parameter types sent to the server | untyped text                         | typed binding                      | bulk strings            |
 
 
@@ -107,8 +111,17 @@ A command of a Valkey target is a line of words, `SET $1 $2`, and each `$N` is o
 | Last inserted id               | through `RETURNING`            | `last_insert_rowid`, or `RETURNING` | n/a                                                                              |
 | `with_query`, `try_with_query` | yes                            | yes                                 | yes, with `command(...)` as the source                                           |
 | Reading rows                   | `read<T>()` over `QueryResult` | `read<T>()` over `QueryResult`      | `read<T>()` over `QueryResult`; text replies parse into numbers, bools and bytes |
+| Statement log (`set_log_hook`) | yes                            | yes                                 | yes, but not the commands queued by `queue(tx, ...)` |
+| Stored queries (`QueryStore`)  | yes, `$N`                      | yes, `?N`                           | yes, `$N`                                            |
 
 Note: SQLite columns declared `NUMERIC` or `DECIMAL` have NUMERIC affinity, so `'12.50'` is stored as `REAL 12.5` and `decimal_t` refuses it (`TypeMismatch`). Declare exact decimals as `TEXT`.
+
+## Stored queries and the log
+
+Stored queries are `.sql` files read by an erslib `LocaleTable` (domain `queries`). A text in `<root>/_common/queries/` is shared, one in `<root>/<dialect>/queries/` (`postgres`, `sqlite`, `valkey`) replaces it for that dialect, and a dialect without its own folder reads the fallback locale. The label of `queries/user/find.sql` is `user.find`. The text is written once with `$N`, the dialect renders its own placeholders. A file that does not parse (unterminated quote, a hole in the numbering, an empty text) rejects the whole domain on reload and the previous texts stay.
+
+The statement log is one hook for every target: `set_log_hook(fn)` gets the backend, the label, the text, the number of parameters, the duration and the error of each statement run through `with_query`. Parameter values are never logged. `log_to(logger)` and `log_to_file(path)` write it through erslib logging. Transaction control (`BEGIN`, `COMMIT`) and valkey commands queued by `queue(tx, ...)` are not logged.
+
 
 ## Errors
 

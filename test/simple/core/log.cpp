@@ -4,6 +4,7 @@
 // std
 #include <algorithm>
 #include <chrono>
+#include <format>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -164,7 +165,7 @@ FLUXMT_TEST_CASE("log_to_file makes the folder and writes to the file", "[log]")
     const auto log = flux::log_to_file(path);
     log(entry_of("user.find", "SELECT 1"));
 
-    quill::Frontend::get_logger("fluxmt.sql")->flush_log();
+    quill::Frontend::get_logger(std::format("fluxmt.sql:{}", path.generic_string()))->flush_log();
 
     const auto text = dir.read_all("nested");
 

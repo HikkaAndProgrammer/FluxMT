@@ -165,7 +165,7 @@ FLUXMT_TEST_CASE("psql json_object builds a document", "[psql][json]") {
     seed(sb);
 
     const auto object = flux::with_query(sb.db(), select_from(docs_of(sb))
-        | columns(json_object(val("id").cast("text"), col("id"), val("name").cast("text"), json_text(col("doc"), "name")))
+        | columns(json_object("id", col("id"), "name", json_text(col("doc"), "name")))
         | where(col("id") == 2)).one<utl::Json>();
 
     CHECK(object.at("id").as<ers::i64>() == 2);
