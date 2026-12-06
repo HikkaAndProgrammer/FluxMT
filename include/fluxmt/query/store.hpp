@@ -16,7 +16,7 @@
 #include <erslib/core/type/result.hpp>
 
 // fluxmt
-#include <fluxmt/core/traits.hpp>
+#include <fluxmt/traits.hpp>
 #include <fluxmt/core/value.hpp>
 #include <fluxmt/query/dialect.hpp>
 #include <fluxmt/query/error_code.hpp>

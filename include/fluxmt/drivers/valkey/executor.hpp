@@ -7,7 +7,7 @@
 #include <vector>
 
 // fluxmt
-#include <fluxmt/core/traits.hpp>
+#include <fluxmt/traits.hpp>
 #include <fluxmt/drivers/valkey/backend.hpp>
 #include <fluxmt/drivers/valkey/reply.hpp>
 #include <fluxmt/drivers/valkey/transaction.hpp>

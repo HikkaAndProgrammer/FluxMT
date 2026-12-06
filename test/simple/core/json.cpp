@@ -11,7 +11,7 @@
 
 // fluxmt
 #include <fluxmt/core.hpp>
-#include <fluxmt/core/traits/json.hpp>
+#include <fluxmt/traits/json.hpp>
 
 // test
 #include "support/test_case.hpp"

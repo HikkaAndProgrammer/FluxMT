@@ -9,7 +9,7 @@
 #include <erslib/contrib/json.hpp>
 
 // fluxmt
-#include <fluxmt/core/traits/json.hpp>
+#include <fluxmt/traits/json.hpp>
 #include <fluxmt/sql.hpp>
 #include <fluxmt/drivers/sqlite.hpp>
 

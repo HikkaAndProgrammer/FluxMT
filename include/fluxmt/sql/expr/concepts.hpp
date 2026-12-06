@@ -5,7 +5,7 @@
 #include <type_traits>
 
 // fluxmt
-#include <fluxmt/core/traits.hpp>
+#include <fluxmt/traits.hpp>
 #include <fluxmt/sql/expr/fwd.hpp>
 
 

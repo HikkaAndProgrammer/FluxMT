@@ -13,7 +13,7 @@
 // fluxmt
 #include <fluxmt/core/backend.hpp>
 #include <fluxmt/core/log.hpp>
-#include <fluxmt/core/read/query_result.hpp>
+#include <fluxmt/read/query_result.hpp>
 #include <fluxmt/core/tx.hpp>
 #include <fluxmt/query/dialect.hpp>
 #include <fluxmt/query/statement.hpp>

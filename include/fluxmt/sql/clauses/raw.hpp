@@ -7,7 +7,7 @@
 
 // fluxmt
 #include <fluxmt/core/value.hpp>
-#include <fluxmt/core/traits.hpp>
+#include <fluxmt/traits.hpp>
 #include <fluxmt/query/clause.hpp>
 
 // export

@@ -14,7 +14,7 @@
 
 // fluxmt
 #include <fluxmt/core/numeric.hpp>
-#include <fluxmt/core/read/error_code.hpp>
+#include <fluxmt/read/error_code.hpp>
 
 
 // Details ---------------------------------------------------------------------

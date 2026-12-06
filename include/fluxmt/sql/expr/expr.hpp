@@ -12,7 +12,7 @@
 #include <vector>
 
 // fluxmt
-#include <fluxmt/core/traits.hpp>
+#include <fluxmt/traits.hpp>
 #include <fluxmt/sql/expr/concepts.hpp>
 #include <fluxmt/sql/expr/factories.hpp>
 #include <fluxmt/sql/expr/fwd.hpp>

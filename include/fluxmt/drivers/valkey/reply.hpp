@@ -12,7 +12,7 @@
 #include <erslib/core/type/result.hpp>
 
 // fluxmt
-#include <fluxmt/core/read/query_result.hpp>
+#include <fluxmt/read/query_result.hpp>
 #include <fluxmt/core/result_traits.hpp>
 #include <fluxmt/core/value.hpp>
 #include <fluxmt/core/value_traits.hpp>

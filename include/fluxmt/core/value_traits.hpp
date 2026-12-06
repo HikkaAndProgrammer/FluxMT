@@ -13,7 +13,7 @@
 #include <erslib/core/type/result.hpp>
 
 // fluxmt
-#include <fluxmt/core/read/failure.hpp>
+#include <fluxmt/read/failure.hpp>
 #include <fluxmt/core/value.hpp>
 
 

@@ -8,7 +8,7 @@
 
 // fluxmt
 #include <fluxmt/core/numeric.hpp>
-#include <fluxmt/core/read/failure.hpp>
+#include <fluxmt/read/failure.hpp>
 #include <fluxmt/core/value.hpp>
 #include <fluxmt/core/value_traits.hpp>
 

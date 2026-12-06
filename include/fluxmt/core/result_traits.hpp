@@ -10,7 +10,7 @@
 #include <erslib/core/type/result.hpp>
 
 // fluxmt
-#include <fluxmt/core/read/error_code.hpp>
+#include <fluxmt/read/error_code.hpp>
 #include <fluxmt/core/value.hpp>
 #include <fluxmt/core/value_traits.hpp>
 

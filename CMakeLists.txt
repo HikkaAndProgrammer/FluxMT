@@ -143,18 +143,42 @@ target_sources(fluxmt_core
         "src/fluxmt/core/value.cpp"
         "src/fluxmt/core/version.cpp"
 
-		"src/fluxmt/core/read/value.cpp"
+		"src/fluxmt/read/value.cpp"
 
-		"src/fluxmt/core/traits/bool.cpp"
-		"src/fluxmt/core/traits/bytes.cpp"
-		"src/fluxmt/core/traits/date.cpp"
-		"src/fluxmt/core/traits/floating.cpp"
-		"src/fluxmt/core/traits/integer.cpp"
-		"src/fluxmt/core/traits/json.cpp"
-		"src/fluxmt/core/traits/string.cpp"
-		"src/fluxmt/core/traits/time.cpp"
-		"src/fluxmt/core/traits/uuid.cpp"
-		"src/fluxmt/core/traits/value.cpp"
+		"src/fluxmt/traits/bool.cpp"
+		"src/fluxmt/traits/bytes.cpp"
+		"src/fluxmt/traits/date.cpp"
+		"src/fluxmt/traits/floating.cpp"
+		"src/fluxmt/traits/integer.cpp"
+		"src/fluxmt/traits/json.cpp"
+		"src/fluxmt/traits/string.cpp"
+		"src/fluxmt/traits/time.cpp"
+		"src/fluxmt/traits/uuid.cpp"
+		"src/fluxmt/traits/value.cpp"
+
+		"src/fluxmt/query/context.cpp"
+		"src/fluxmt/query/layout.cpp"
+		"src/fluxmt/query/query.cpp"
+		"src/fluxmt/query/store.cpp"
+
+		"src/fluxmt/sql/context.cpp"
+		"src/fluxmt/sql/identifier.cpp"
+		"src/fluxmt/sql/syntax.cpp"
+		"src/fluxmt/sql/expr/aggregate.cpp"
+		"src/fluxmt/sql/expr/expr.cpp"
+		"src/fluxmt/sql/clauses/assign.cpp"
+		"src/fluxmt/sql/clauses/bound.cpp"
+		"src/fluxmt/sql/clauses/column.cpp"
+		"src/fluxmt/sql/clauses/conflict.cpp"
+		"src/fluxmt/sql/clauses/distinct.cpp"
+		"src/fluxmt/sql/clauses/identity.cpp"
+		"src/fluxmt/sql/clauses/join.cpp"
+		"src/fluxmt/sql/clauses/order.cpp"
+		"src/fluxmt/sql/clauses/raw.cpp"
+		"src/fluxmt/sql/clauses/returning.cpp"
+		"src/fluxmt/sql/clauses/values.cpp"
+		"src/fluxmt/sql/clauses/where.cpp"
+		"src/fluxmt/sql/clauses/with.cpp"
 )
 
 fluxmt_required_package(fluxmt_core boost_uuid Boost::uuid)
@@ -177,81 +201,21 @@ list(APPEND FLUXMT_TARGETS fluxmt_core)
 
 
 #----------------------------------------------------------------------------------------------------------------------
-# fluxmt::query
+# fluxmt::query, fluxmt::sql, fluxmt::executors
 #----------------------------------------------------------------------------------------------------------------------
 
 
-fluxmt_add_library(fluxmt_query query)
+# One library: these modules are part of fluxmt::core, the names stay as aliases of it.
+foreach(NAME IN ITEMS query sql executors)
+    add_library(fluxmt_${NAME} INTERFACE)
+    add_library(fluxmt::${NAME} ALIAS fluxmt_${NAME})
 
-target_sources(fluxmt_query
-    PRIVATE
-        "src/fluxmt/query/context.cpp"
-        "src/fluxmt/query/layout.cpp"
-        "src/fluxmt/query/query.cpp"
-        "src/fluxmt/query/store.cpp"
-)
+    set_target_properties(fluxmt_${NAME} PROPERTIES EXPORT_NAME ${NAME})
 
-target_link_libraries(fluxmt_query
-    PUBLIC
-        fluxmt_core
-)
+    target_link_libraries(fluxmt_${NAME} INTERFACE fluxmt_core)
 
-list(APPEND FLUXMT_TARGETS fluxmt_query)
-
-
-#----------------------------------------------------------------------------------------------------------------------
-# fluxmt::sql
-#----------------------------------------------------------------------------------------------------------------------
-
-
-fluxmt_add_library(fluxmt_sql sql)
-
-target_sources(fluxmt_sql
-    PRIVATE
-        "src/fluxmt/sql/context.cpp"
-        "src/fluxmt/sql/identifier.cpp"
-        "src/fluxmt/sql/syntax.cpp"
-        "src/fluxmt/sql/expr/aggregate.cpp"
-        "src/fluxmt/sql/expr/expr.cpp"
-        "src/fluxmt/sql/clauses/assign.cpp"
-        "src/fluxmt/sql/clauses/bound.cpp"
-        "src/fluxmt/sql/clauses/column.cpp"
-        "src/fluxmt/sql/clauses/conflict.cpp"
-        "src/fluxmt/sql/clauses/distinct.cpp"
-        "src/fluxmt/sql/clauses/identity.cpp"
-        "src/fluxmt/sql/clauses/join.cpp"
-        "src/fluxmt/sql/clauses/order.cpp"
-        "src/fluxmt/sql/clauses/raw.cpp"
-        "src/fluxmt/sql/clauses/returning.cpp"
-        "src/fluxmt/sql/clauses/values.cpp"
-        "src/fluxmt/sql/clauses/where.cpp"
-        "src/fluxmt/sql/clauses/with.cpp"
-)
-
-target_link_libraries(fluxmt_sql
-    PUBLIC
-        fluxmt_query
-)
-
-list(APPEND FLUXMT_TARGETS fluxmt_sql)
-
-
-#----------------------------------------------------------------------------------------------------------------------
-# fluxmt::executors
-#----------------------------------------------------------------------------------------------------------------------
-
-
-add_library(fluxmt_executors INTERFACE)
-add_library(fluxmt::executors ALIAS fluxmt_executors)
-
-set_target_properties(fluxmt_executors PROPERTIES EXPORT_NAME executors)
-
-target_link_libraries(fluxmt_executors
-    INTERFACE
-        fluxmt_query
-)
-
-list(APPEND FLUXMT_TARGETS fluxmt_executors)
+    list(APPEND FLUXMT_TARGETS fluxmt_${NAME})
+endforeach()
 
 
 #----------------------------------------------------------------------------------------------------------------------

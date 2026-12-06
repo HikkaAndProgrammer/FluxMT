@@ -7,7 +7,7 @@
 
 // fluxmt
 #include <fluxmt/core.hpp>
-#include <fluxmt/core/read/failure.hpp>
+#include <fluxmt/read/failure.hpp>
 
 // test
 #include "support/test_case.hpp"
