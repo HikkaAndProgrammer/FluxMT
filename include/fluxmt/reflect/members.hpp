@@ -13,15 +13,19 @@
 // Annotations -----------------------------------------------------------------
 
 namespace flux::impl {
-    template<ers::fixed_string Name>
+    template<ers::fixed_string Name = "", ers::fixed_string Type = "">
     struct column_t {
         static constexpr bool is_column = true;
         static constexpr std::string_view name = Name.to_sv();
+        static constexpr std::string_view type = Type.to_sv();
     };
 
-    template<ers::fixed_string Name>
-    inline constexpr column_t<Name> Column {};
+    template<ers::fixed_string Name = "", ers::fixed_string Type = "">
+    inline constexpr column_t<Name, Type> Column {};
+}
 
+
+namespace flux::impl {
     struct skip_t {};
     inline constexpr skip_t Skip {};
 
@@ -36,6 +40,17 @@ namespace flux::impl {
 // Details ---------------------------------------------------------------------
 
 namespace flux::impl {
+    struct column_annotation_t {
+        std::string_view name;
+        std::string_view type;
+    };
+
+
+    consteval bool is_skipped(std::meta::info member) {
+        return ers::meta::has_attribute(member, ^^skip_t);
+    }
+
+
     template<typename T>
     concept IsColumnAnnotation = requires { T::is_column; };
 
@@ -45,7 +60,7 @@ namespace flux::impl {
         std::vector<std::meta::info> out;
 
         for (const auto member : ers::meta::members_v<T>) {
-            if (!ers::meta::has_attribute(member, ^^skip_t))
+            if (!is_skipped(member))
                 out.push_back(member);
         }
 
@@ -70,19 +85,49 @@ namespace flux::impl {
     constexpr bool allows_missing = ers::meta::has_attribute(M, ^^allow_missing_t);
 
     template<std::meta::info M>
-    consteval std::string_view resolve_column_name() {
+    consteval column_annotation_t resolve_column() {
+        column_annotation_t out { .name = ers::meta::name_v<M>, .type = {} };
+        bool named = false;
+
         template for (constexpr auto it : std::define_static_array(std::meta::annotations_of(M))) {
             using entry = typename [:std::meta::remove_cv(std::meta::type_of(it)):];
 
-            if constexpr (IsColumnAnnotation<entry>)
-                return entry::name;
+            if constexpr (IsColumnAnnotation<entry>) {
+                if (!named && !entry::name.empty()) {
+                    out.name = entry::name;
+                    named = true;
+                }
+
+                if (out.type.empty())
+                    out.type = entry::type;
+            }
         }
 
-        return ers::meta::name_v<M>;
+        return out;
     }
+}
+
+
+namespace flux::impl {
+    template<std::meta::info M>
+    constexpr column_annotation_t column_info = resolve_column<M>();
 
     template<std::meta::info M>
-    constexpr std::string_view column_name = resolve_column_name<M>();
+    constexpr std::string_view column_name = column_info<M>.name;
+
+    template<std::meta::info M>
+    constexpr std::string_view column_type_name = column_info<M>.type;
+
+
+    template<typename T>
+    consteval bool has_column(std::string_view what) {
+        template for (constexpr auto m : column_list<T>) {
+            if (column_name<m> == what)
+                return true;
+        }
+
+        return false;
+    }
 }
 
 
