@@ -146,6 +146,7 @@ target_sources(fluxmt_core
 		"src/fluxmt/read/value.cpp"
 
 		"src/fluxmt/migration/canonical.cpp"
+		"src/fluxmt/migration/source.cpp"
 
 		"src/fluxmt/query/context.cpp"
 		"src/fluxmt/query/layout.cpp"
