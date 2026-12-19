@@ -181,7 +181,7 @@ namespace {
 
 namespace {
     ers::Status read_directive(flux::impl::migration_t& out, std::string_view body) {
-        auto words = ers::SmartSplitter(body, "\t\v\f")
+        auto words = ers::SmartSplitter(body, " \t\v\f")
             | std::ranges::to<std::vector<std::string_view>>();
 
         if (words.size() == 3 && words[0] == "table" && is_name(words[1], true) && is_hash(words[2])) {
@@ -223,7 +223,7 @@ namespace {
         }
 
 
-        if (out.claims.empty() && out.drops.empty() && out.on != flux::impl::EApplyOn::Existing) {
+        if ((!out.claims.empty() || !out.drops.empty()) && out.on != flux::impl::EApplyOn::Existing) {
             return ers::make_error(flux::EMigrationError::MisplacedDirective, "'{}': table directives belong to .existing.sql migrations only.",
                 out.id);
         }
@@ -284,7 +284,7 @@ ers::Result<flux::impl::migration_set_t> flux::impl::load_migrations(const ers::
         auto text = ERS_TRY(ers::util::try_read_file(entry.path())
             .context("'{}'", entry.path().string()));
 
-        auto migration = ERS_TRY(parse_migration(entry.path().string(), std::move(text))
+        auto migration = ERS_TRY(parse_migration(entry.path().filename().string(), std::move(text))
             .context("'{}'", entry.path().string()));
 
 
