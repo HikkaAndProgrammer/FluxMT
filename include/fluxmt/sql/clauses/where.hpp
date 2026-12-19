@@ -22,12 +22,12 @@ namespace flux::impl {
 
 namespace flux::impl::clauses {
     template<std::derived_from<Expr> T>
-    SqlClause<&slots::where, needs_of<T>()> where(T condition) {
+    auto where(T condition) {
         return SqlClause<&slots::where, needs_of<T>()>(make_condition_clause(&slots::where, std::move(condition)));
     }
 
     template<std::derived_from<Expr> T>
-    SqlClause<&slots::having, needs_of<T>()> having(T condition) {
+    auto having(T condition) {
         return SqlClause<&slots::having, needs_of<T>()>(make_condition_clause(&slots::having, std::move(condition)));
     }
 }

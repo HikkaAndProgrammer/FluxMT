@@ -15,7 +15,7 @@ namespace flux::impl {
 
 
 namespace flux::impl::clauses {
-    inline SqlClause<&slots::distinct, no_needs> distinct() {
+    inline auto distinct() {
         return SqlClause<&slots::distinct, no_needs>(make_distinct_clause());
     }
 }

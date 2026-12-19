@@ -29,7 +29,7 @@ namespace flux::impl::psql {
     };
 
 
-    inline SqlClause<&slots::conflict_constraint, no_needs> on_conflict_constraint(std::string name) {
+    inline auto on_conflict_constraint(std::string name) {
         return SqlClause<&slots::conflict_constraint, no_needs>(
             clauses::identifier(&slots::conflict_constraint, std::move(name)));
     }

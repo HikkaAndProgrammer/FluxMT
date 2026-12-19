@@ -25,9 +25,17 @@ namespace flux::impl::psql {
         .spelling = { .text = "jsonb_build_array" },
     };
 
+    inline constexpr function_rule_t stable_hash_as_md5 {
+        .name      = "stable_hash",
+        .min_arity = 1,
+        .max_arity = 1,
+        .spelling  = { .text = "md5" },
+    };
+
     inline constexpr function_rules_t postgres_functions {
         json_object_as_build,
         json_array_as_build,
+        stable_hash_as_md5,
     };
 }
 

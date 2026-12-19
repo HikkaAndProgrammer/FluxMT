@@ -21,7 +21,7 @@ namespace flux::impl {
 
 namespace flux::impl::clauses {
     template<typename... Args>
-    SqlClause<&slots::values, needs_of<Args...>()> values(Args&&... args) {
+    auto values(Args&&... args) {
         std::vector<Expr> items;
         items.reserve(sizeof...(Args));
         (items.push_back(Expr(std::forward<Args>(args))), ...);

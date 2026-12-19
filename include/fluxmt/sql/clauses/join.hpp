@@ -22,13 +22,13 @@ namespace flux::impl {
 
 namespace flux::impl::clauses {
     template<std::derived_from<Expr> T>
-    SqlClause<&slots::join, needs_of<T>()> join(std::string table, std::string alias, T on) {
+    auto join(std::string table, std::string alias, T on) {
         return SqlClause<&slots::join, needs_of<T>()>(
             make_join_clause(std::move(table), std::move(alias), std::move(on)));
     }
 
     template<std::derived_from<Expr> T>
-    SqlClause<&slots::join, needs_of<T>()> join(std::string table, T on) {
+    auto join(std::string table, T on) {
         return SqlClause<&slots::join, needs_of<T>()>(
             make_join_clause(std::move(table), std::string(), std::move(on)));
     }

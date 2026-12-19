@@ -19,17 +19,17 @@ namespace flux::impl {
 
 namespace flux::impl::clauses {
     template<IsColumnItem... Args>
-    SqlClauses<&slots::returning, column_needs<Args...>()> returning(Args&&... args) {
+    auto returning(Args&&... args) {
         return SqlClauses<&slots::returning, column_needs<Args...>()>(
             make_columns(&slots::returning, std::forward<Args>(args)...));
     }
 
     template<IsColumnNamesRange R>
-    SqlClauses<&slots::returning, no_needs> returning(R&& names) {
+    auto returning(R&& names) {
         return SqlClauses<&slots::returning, no_needs>(make_columns(&slots::returning, std::forward<R>(names)));
     }
 
-    inline SqlClause<&slots::returning, no_needs> returning_all() {
+    inline auto returning_all() {
         return SqlClause<&slots::returning, no_needs>(make_returning_all_clause());
     }
 }

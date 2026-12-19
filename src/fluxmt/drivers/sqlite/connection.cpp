@@ -4,9 +4,13 @@
 #include <algorithm>
 #include <format>
 #include <memory>
+#include <string_view>
 
 // sqlite
 #include <sqlite3.h>
+
+// ers
+#include <erslib/core/hashing/rapid.hpp>
 
 // fluxmt
 #include <fluxmt/drivers/sqlite/error.hpp>
@@ -20,6 +24,25 @@ namespace {
     using flux::impl::sqlite::row_t;
 
     using stmt_ptr = std::unique_ptr<sqlite3_stmt, int(*)(sqlite3_stmt*)>;
+
+
+    void stable_hash_function(sqlite3_context* ctx, int, sqlite3_value** argv) {
+        if (sqlite3_value_type(argv[0]) == SQLITE_NULL) {
+            sqlite3_result_null(ctx);
+            return;
+        }
+
+        const auto* data = sqlite3_value_text(argv[0]);
+        const auto size = static_cast<size_t>(sqlite3_value_bytes(argv[0]));
+
+        if (!data && size != 0) {
+            sqlite3_result_error_nomem(ctx);
+            return;
+        }
+
+        const std::string_view text(reinterpret_cast<const char*>(data), size);
+        sqlite3_result_int64(ctx, static_cast<sqlite3_int64>(ers::RapidHash<std::string_view> {}(text)));
+    }
 
 
     bool is_blank(std::string_view text) {
@@ -85,6 +108,12 @@ flux::impl::sqlite::connection::connection(const options_t& options) {
     }
 
     try {
+        if (int rc = sqlite3_create_function_v2(_db, "flux_stable_hash", 1,
+                SQLITE_UTF8 | SQLITE_DETERMINISTIC | SQLITE_INNOCUOUS,
+                nullptr, &stable_hash_function, nullptr, nullptr, nullptr
+        ); rc != SQLITE_OK)
+            throw last_error(_db, rc);
+
         sqlite3_busy_timeout(_db, static_cast<int>(options.busy_timeout.count()));
         sqlite3_db_config(_db, SQLITE_DBCONFIG_DQS_DML, 0, nullptr);
         sqlite3_db_config(_db, SQLITE_DBCONFIG_DQS_DDL, 0, nullptr);

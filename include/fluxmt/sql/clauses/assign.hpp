@@ -37,12 +37,12 @@ namespace flux::impl {
 
 namespace flux::impl::clauses {
     template<typename T>
-    SqlClause<&slots::set, needs_of<T>()> assign(std::string column, T&& value) {
+    auto assign(std::string column, T&& value) {
         return SqlClause<&slots::set, needs_of<T>()>(
             make_assign_clause(std::move(column), Expr(std::forward<T>(value))));
     }
 
-    inline SqlClause<&slots::set, no_needs> assign_null(std::string column) {
+    inline auto assign_null(std::string column) {
         return SqlClause<&slots::set, no_needs>(make_assign_null_clause(std::move(column)));
     }
 

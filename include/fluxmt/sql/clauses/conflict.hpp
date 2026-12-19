@@ -25,13 +25,13 @@ namespace flux::impl {
 
 
 namespace flux::impl::clauses {
-    inline SqlClause<&slots::conflict, no_needs> on_conflict(std::string column) {
+    inline auto on_conflict(std::string column) {
         return SqlClause<&slots::conflict, no_needs>(identifier(&slots::conflict, std::move(column)));
     }
 
     template<typename... Args>
         requires (sizeof...(Args) >= 2 && (std::convertible_to<Args, std::string> && ...))
-    SqlClauses<&slots::conflict, no_needs> on_conflict(Args&&... args) {
+    auto on_conflict(Args&&... args) {
         std::vector<Clause> out;
         out.reserve(sizeof...(Args));
         (out.push_back(identifier(&slots::conflict, std::forward<Args>(args))), ...);
@@ -41,7 +41,7 @@ namespace flux::impl::clauses {
 
     template<std::ranges::input_range R>
         requires std::constructible_from<std::string, std::ranges::range_reference_t<R>>
-    SqlClauses<&slots::conflict, no_needs> on_conflict(R&& names) {
+    auto on_conflict(R&& names) {
         std::vector<Clause> out;
 
         if constexpr (std::ranges::sized_range<R>)
@@ -54,13 +54,13 @@ namespace flux::impl::clauses {
     }
 
 
-    inline SqlClause<&slots::conflict_action, no_needs> do_nothing() {
+    inline auto do_nothing() {
         return SqlClause<&slots::conflict_action, no_needs>(make_do_nothing_clause());
     }
 
     template<std::ranges::input_range R>
         requires std::constructible_from<std::string, std::ranges::range_reference_t<R>>
-    SqlClause<&slots::conflict_action, need_syntax(ESyntax::Excluded)> do_update(R&& names) {
+    auto do_update(R&& names) {
         std::vector<std::string> out;
 
         if constexpr (std::ranges::sized_range<R>)
@@ -75,7 +75,7 @@ namespace flux::impl::clauses {
 
     template<typename... Args>
         requires (sizeof...(Args) >= 1 && (std::convertible_to<Args, std::string> && ...))
-    SqlClause<&slots::conflict_action, need_syntax(ESyntax::Excluded)> do_update(Args&&... args) {
+    auto do_update(Args&&... args) {
         std::vector<std::string> out;
         out.reserve(sizeof...(Args));
         (out.push_back(std::forward<Args>(args)), ...);

@@ -47,6 +47,9 @@ static_assert(!supports(lite, needs<decltype(col("a") > 1 && greatest(col("b")) 
 
 static_assert(missing(lite, needs<decltype(greatest(col("a")))>) == flux::impl::need_function("greatest", 1));
 
+static_assert(flux::impl::spelling_of(lite, "stable_hash", 1).text == "flux_stable_hash");
+static_assert(!flux::impl::spelling_of(lite, "stable_hash", 2).supported);
+
 
 FLUXMT_TEST_CASE("sqlite dialect is built on its syntax table", "[sqlite]") {
     const auto& syntax = flux::sqlite::dialect().syntax();

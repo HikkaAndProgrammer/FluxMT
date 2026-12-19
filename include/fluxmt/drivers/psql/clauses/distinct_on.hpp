@@ -37,13 +37,13 @@ namespace flux::impl::psql {
 
     template<typename... Args>
         requires (sizeof...(Args) > 0 && (std::constructible_from<column_expr_t, Args> && ...))
-    SqlClauses<&slots::distinct_on, column_needs<Args...>()> distinct_on(Args&&... args) {
+    auto distinct_on(Args&&... args) {
         return SqlClauses<&slots::distinct_on, column_needs<Args...>()>(
             make_columns(&slots::distinct_on, std::forward<Args>(args)...));
     }
 
     template<IsColumnNamesRange R>
-    SqlClauses<&slots::distinct_on, no_needs> distinct_on(R&& names) {
+    auto distinct_on(R&& names) {
         return SqlClauses<&slots::distinct_on, no_needs>(make_columns(&slots::distinct_on, std::forward<R>(names)));
     }
 }

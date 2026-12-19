@@ -20,11 +20,11 @@ namespace flux::impl {
 
 
 namespace flux::impl::clauses {
-    inline SqlClause<&slots::limit, no_needs> with_limit(ers::i64 amount) {
+    inline auto with_limit(ers::i64 amount) {
         return SqlClause<&slots::limit, no_needs>(make_limit_clause(amount));
     }
 
-    inline SqlClause<&slots::offset, no_needs> with_offset(ers::i64 amount) {
+    inline auto with_offset(ers::i64 amount) {
         return SqlClause<&slots::offset, no_needs>(make_offset_clause(amount));
     }
 }

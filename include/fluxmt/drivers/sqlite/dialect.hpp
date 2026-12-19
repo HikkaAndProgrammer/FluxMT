@@ -33,10 +33,18 @@ namespace flux::impl::sqlite {
         .spelling  = { .text = "min" },
     };
 
+    inline constexpr function_rule_t stable_hash_as_udf {
+        .name      = "stable_hash",
+        .min_arity = 1,
+        .max_arity = 1,
+        .spelling  = { .text = "flux_stable_hash" },
+    };
+
     inline constexpr function_rules_t sqlite_functions {
         now_as_keyword,
         greatest_as_max,
         least_as_min,
+        stable_hash_as_udf,
     };
 
     inline constexpr syntax_t sqlite_syntax {

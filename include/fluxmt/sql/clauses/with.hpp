@@ -28,11 +28,11 @@ namespace flux::impl {
 
 
 namespace flux::impl::clauses {
-    inline SqlClause<&slots::with> with_cte(std::string name, Query definition, bool recursive = false) {
+    inline auto with_cte(std::string name, Query definition, bool recursive = false) {
         return SqlClause<&slots::with>(make_cte_clause(std::move(name), std::move(definition), recursive));
     }
 
-    inline SqlClause<&slots::set_union> union_with(Query other, bool all = false) {
+    inline auto union_with(Query other, bool all = false) {
         return SqlClause<&slots::set_union>(make_union_clause(std::move(other), all));
     }
 }

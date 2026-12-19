@@ -61,6 +61,11 @@ FLUXMT_TEST_CASE("psql query takes OFFSET without LIMIT", "[psql]") {
     CHECK(sql_of(select_from("t") | with_offset(5)) == "SELECT *\nFROM t\nOFFSET $1");
 }
 
+FLUXMT_TEST_CASE("psql query spells the stable random order through md5", "[psql]") {
+    CHECK(sql_of(select_from("t") | order_by_stable_random("id", 42))
+        == "SELECT *\nFROM t\nORDER BY md5(id::text || $1::text) ASC");
+}
+
 FLUXMT_TEST_CASE("psql query accepts ON CONSTRAINT", "[psql]") {
     CHECK(sql_of(insert_into("t")
         | columns("a")

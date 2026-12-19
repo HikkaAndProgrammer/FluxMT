@@ -60,18 +60,18 @@ namespace flux::impl {
 
 namespace flux::impl::clauses {
     template<IsColumnItem T>
-    SqlClause<&slots::column, column_need<T>()> column(T&& what) {
+    auto column(T&& what) {
         return SqlClause<&slots::column, column_need<T>()>(make_column_clause(&slots::column, std::forward<T>(what)));
     }
 
     template<IsColumnItem... Args>
-    SqlClauses<&slots::column, column_needs<Args...>()> columns(Args&&... args) {
+    auto columns(Args&&... args) {
         return SqlClauses<&slots::column, column_needs<Args...>()>(
             make_columns(&slots::column, std::forward<Args>(args)...));
     }
 
     template<IsColumnNamesRange R>
-    SqlClauses<&slots::column, no_needs> columns(R&& names) {
+    auto columns(R&& names) {
         return SqlClauses<&slots::column, no_needs>(make_columns(&slots::column, std::forward<R>(names)));
     }
 }

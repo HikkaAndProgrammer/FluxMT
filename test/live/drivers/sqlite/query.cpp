@@ -2,9 +2,15 @@
 #include <catch2/catch_test_macros.hpp>
 
 // std
+#include <algorithm>
+#include <numeric>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
+
+// ers
+#include <erslib/core/hashing/rapid.hpp>
 
 // fluxmt
 #include <fluxmt/drivers/sqlite.hpp>
@@ -128,6 +134,45 @@ FLUXMT_TEST_CASE("sqlite runs its own spelling of functions", "[sqlite]") {
 
     CHECK(integer(run(conn, select_from("images") | column(greatest(1, 5)) | with_limit(1))) == 5);
     CHECK(integer(run(conn, select_from("images") | column(least(7, 2, 9)) | with_limit(1))) == 2);
+}
+
+FLUXMT_TEST_CASE("sqlite stable hash is the erslib rapid hash", "[sqlite]") {
+    flux::sqlite::connection conn(flux::sqlite::options_t{});
+
+    const auto result = conn.exec("SELECT flux_stable_hash('abc')");
+
+    REQUIRE(result.rows.size() == 1);
+    CHECK(integer(result) == static_cast<ers::i64>(ers::RapidHash<std::string_view> {}("abc")));
+}
+
+FLUXMT_TEST_CASE("sqlite stable random order depends only on the key and the seed", "[sqlite]") {
+    flux::sqlite::connection conn(flux::sqlite::options_t{});
+    conn.exec_script(R"(
+        CREATE TABLE t (id INTEGER PRIMARY KEY);
+
+        WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 50)
+        INSERT INTO t SELECT i FROM n;
+    )");
+
+    const auto ids = [&](ers::i64 seed, ers::i64 limit = 100) {
+        std::vector<ers::i64> out;
+
+        for (const auto& row : run(conn, select_from("t") | columns("id") | order_by_stable_random("id", seed) | with_limit(limit)).rows)
+            out.push_back(*row.at(0).get_if<ers::i64>());
+
+        return out;
+    };
+
+    std::vector<ers::i64> sorted(50);
+    std::iota(sorted.begin(), sorted.end(), 1);
+
+    const auto first = ids(7);
+
+    CHECK(first == ids(7));
+    CHECK(first != ids(8));
+    CHECK(first != sorted);
+    CHECK(std::is_permutation(first.begin(), first.end(), sorted.begin()));
+    CHECK(ids(7, 10) == std::vector<ers::i64>(first.begin(), first.begin() + 10));
 }
 
 FLUXMT_TEST_CASE("sqlite runs quoted reserved words", "[sqlite]") {
