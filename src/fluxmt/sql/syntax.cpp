@@ -85,14 +85,6 @@ ers::Status syntax::ilike_via_lower(SqlContext& ctx, const Expr& lhs, const Expr
     return ers::ok;
 }
 
-ers::Status syntax::ilike_via_lower_with_escape(SqlContext& ctx, const Expr& lhs, const Expr& rhs) {
-    ERS_TRY(ilike_via_lower(ctx, lhs, rhs));
-
-    ctx.text += " ESCAPE '\\'";
-
-    return ers::ok;
-}
-
 
 // any
 

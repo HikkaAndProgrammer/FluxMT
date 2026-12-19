@@ -47,10 +47,13 @@ namespace flux::impl::sqlite {
         stable_hash_as_udf,
     };
 
+    FLUXMT_EXPORT ers::Status ilike_via_flux_lower(SqlContext& ctx, const Expr& lhs, const Expr& rhs);
+
+
     inline constexpr syntax_t sqlite_syntax {
         .cast        = &syntax::cast_function,
         .like        = &syntax::like_with_escape,
-        .ilike       = &syntax::ilike_via_lower_with_escape,
+        .ilike       = &ilike_via_flux_lower,
         .any         = &syntax::any_as_in_list,
         .excluded    = &syntax::excluded_table,
         .empty_array = &syntax::empty_array_as_constant,

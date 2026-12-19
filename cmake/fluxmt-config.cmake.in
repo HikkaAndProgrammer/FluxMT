@@ -24,6 +24,7 @@ if(NOT TARGET fluxmt::core)
 
 	if(@FLUXMT_BUILD_SQLITE@)
         find_dependency(unofficial-sqlite3 CONFIG)
+        find_dependency(utf8proc CONFIG)
     endif()
 
 	if(@FLUXMT_BUILD_VALKEY@)

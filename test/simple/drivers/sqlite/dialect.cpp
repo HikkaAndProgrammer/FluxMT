@@ -52,7 +52,7 @@ FLUXMT_TEST_CASE("sqlite syntax matches its features", "[sqlite]") {
     const auto& syntax = flux::sqlite::dialect().syntax();
 
     REQUIRE(syntax.any == &flux::syntax::any_as_in_list);
-    REQUIRE(syntax.ilike == &flux::syntax::ilike_via_lower);
+    REQUIRE(syntax.ilike == &flux::impl::sqlite::ilike_via_flux_lower);
     REQUIRE(syntax.cast == &flux::syntax::cast_function);
     REQUIRE(traits::features.contains(flux::EFeature::NativeArrays) == (syntax.any == &flux::syntax::any_native));
 }

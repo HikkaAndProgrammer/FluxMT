@@ -34,7 +34,7 @@ FLUXMT_TEST_CASE("sqlite expr placeholders", "[sqlite]") {
 }
 
 FLUXMT_TEST_CASE("sqlite expr falls back where it lacks a feature", "[sqlite]") {
-    CHECK(sql_of(col("a").ilike("x%")) == "lower(a) LIKE lower(?1)");
+    CHECK(sql_of(col("a").ilike("x%")) == "flux_lower(a) LIKE flux_lower(?1) ESCAPE '\\'");
     CHECK(sql_of(col("a").any(std::vector<int>{ 1, 2 })) == "a IN (?1, ?2)");
     CHECK(sql_of(col("a").any(std::vector<int>{})) == "FALSE");
     CHECK(sql_of(col("a").cast("text") == col("b")) == "CAST(a AS text) = b");

@@ -64,7 +64,6 @@ namespace flux::impl::syntax {
 
     FLUXMT_EXPORT ers::Status ilike_operator(SqlContext& ctx, const Expr& lhs, const Expr& rhs);
     FLUXMT_EXPORT ers::Status ilike_via_lower(SqlContext& ctx, const Expr& lhs, const Expr& rhs);
-    FLUXMT_EXPORT ers::Status ilike_via_lower_with_escape(SqlContext& ctx, const Expr& lhs, const Expr& rhs);
 
     FLUXMT_EXPORT ers::Status any_native(SqlContext& ctx, const Expr& operand, const Expr& array);
     FLUXMT_EXPORT ers::Status any_as_in_list(SqlContext& ctx, const Expr& operand, const Expr& array);

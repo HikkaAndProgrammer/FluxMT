@@ -22,7 +22,8 @@
         "sqlite": {
             "description": "fluxmt::sqlite, SQLite through the C API",
             "dependencies": [
-                "sqlite3"
+                "sqlite3",
+                "utf8proc"
             ]
         },
         "tests": {

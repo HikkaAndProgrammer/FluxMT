@@ -291,6 +291,7 @@ if(FLUXMT_BUILD_SQLITE)
 
     target_link_libraries(fluxmt_sqlite PUBLIC fluxmt_shared)
     fluxmt_required_package(fluxmt_sqlite unofficial-sqlite3 unofficial::sqlite3::sqlite3)
+    fluxmt_required_package(fluxmt_sqlite utf8proc utf8proc::utf8proc)
 endif()
 
 

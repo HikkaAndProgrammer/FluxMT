@@ -8,6 +8,7 @@
 // fluxmt
 #include <fluxmt/sql/context.hpp>
 #include <fluxmt/sql/error_code.hpp>
+#include <fluxmt/sql/expr/expr.hpp>
 
 
 // Details ---------------------------------------------------------------------
@@ -60,6 +61,18 @@ bool flux::impl::sqlite::sqlite_dialect::is_reserved(std::string_view word) cons
 }
 
 // Free functions
+
+ers::Status flux::impl::sqlite::ilike_via_flux_lower(SqlContext& ctx, const Expr& lhs, const Expr& rhs) {
+    ctx.text += "flux_lower(";
+    ERS_TRY(lhs.render(ctx));
+
+    ctx.text += ") LIKE flux_lower(";
+    ERS_TRY(rhs.render(ctx));
+
+    ctx.text += ") ESCAPE '\\'";
+
+    return ers::ok;
+}
 
 const flux::impl::sqlite::sqlite_dialect& flux::impl::sqlite::dialect() noexcept {
     static const sqlite_dialect instance;
