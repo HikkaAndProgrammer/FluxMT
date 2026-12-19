@@ -40,6 +40,27 @@ ers::Status syntax::cast_function(SqlContext& ctx, const Expr& operand, std::str
 }
 
 
+// like
+
+ers::Status syntax::like_operator(SqlContext& ctx, const Expr& lhs, const Expr& rhs) {
+    constexpr auto operand = nodes::next(EPrecedence::Like);
+
+    ERS_TRY(lhs.render(ctx, operand));
+
+    ctx.text += " LIKE ";
+
+    return rhs.render(ctx, operand);
+}
+
+ers::Status syntax::like_with_escape(SqlContext& ctx, const Expr& lhs, const Expr& rhs) {
+    ERS_TRY(like_operator(ctx, lhs, rhs));
+
+    ctx.text += " ESCAPE '\\'";
+
+    return ers::ok;
+}
+
+
 // ilike
 
 ers::Status syntax::ilike_operator(SqlContext& ctx, const Expr& lhs, const Expr& rhs) {
@@ -60,6 +81,14 @@ ers::Status syntax::ilike_via_lower(SqlContext& ctx, const Expr& lhs, const Expr
     ERS_TRY(rhs.render(ctx));
 
     ctx.text += ')';
+
+    return ers::ok;
+}
+
+ers::Status syntax::ilike_via_lower_with_escape(SqlContext& ctx, const Expr& lhs, const Expr& rhs) {
+    ERS_TRY(ilike_via_lower(ctx, lhs, rhs));
+
+    ctx.text += " ESCAPE '\\'";
 
     return ers::ok;
 }

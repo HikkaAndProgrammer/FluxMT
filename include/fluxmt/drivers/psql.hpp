@@ -16,6 +16,7 @@
 #include <fluxmt/drivers/psql/orm.hpp>
 #include <fluxmt/drivers/psql/params.hpp>
 #include <fluxmt/drivers/psql/result.hpp>
+#include <fluxmt/drivers/psql/tsquery.hpp>
 #include <fluxmt/drivers/psql/tx.hpp>
 #include <fluxmt/executors.hpp>
 
@@ -35,6 +36,9 @@ namespace flux::psql {
     using impl::psql::dialect;
     using impl::psql::postgres_dialect;
     using impl::psql::reserved_words;
+
+    using impl::psql::tsquery_word;
+    using impl::psql::tsquery_words;
 }
 
 

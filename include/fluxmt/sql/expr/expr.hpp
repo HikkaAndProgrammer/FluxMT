@@ -99,7 +99,7 @@ namespace flux::impl {
         template<typename Self, IsExprLike P>
         auto like(this const Self& self, P&& pattern) {
             return retype<needs_of<Self, P>()>(
-                make_binary("LIKE", self, Expr(std::forward<P>(pattern)), EPrecedence::Like));
+                make_like(self, Expr(std::forward<P>(pattern))));
         }
 
         template<typename Self, IsExprLike P>

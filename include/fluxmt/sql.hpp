@@ -9,6 +9,7 @@
 #include <fluxmt/sql/dialect.hpp>
 #include <fluxmt/sql/error_code.hpp>
 #include <fluxmt/sql/identifier.hpp>
+#include <fluxmt/sql/search.hpp>
 #include <fluxmt/sql/syntax.hpp>
 
 #include <fluxmt/sql/expr/aggregate.hpp>
@@ -121,4 +122,7 @@ namespace flux::orm {
     using namespace impl::clauses;
 
     using impl::EOrder;
+
+    using impl::ELike;
+    using impl::like_pattern;
 }

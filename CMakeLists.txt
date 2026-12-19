@@ -164,11 +164,15 @@ target_sources(fluxmt_core
 		"src/fluxmt/traits/uuid.cpp"
 		"src/fluxmt/traits/value.cpp"
 
+
 		"src/fluxmt/sql/context.cpp"
 		"src/fluxmt/sql/identifier.cpp"
+		"src/fluxmt/sql/search.cpp"
 		"src/fluxmt/sql/syntax.cpp"
+
 		"src/fluxmt/sql/expr/aggregate.cpp"
 		"src/fluxmt/sql/expr/expr.cpp"
+
 		"src/fluxmt/sql/clauses/assign.cpp"
 		"src/fluxmt/sql/clauses/bound.cpp"
 		"src/fluxmt/sql/clauses/column.cpp"
@@ -258,6 +262,7 @@ if(FLUXMT_BUILD_PSQL)
             "src/fluxmt/drivers/psql/orm.cpp"
             "src/fluxmt/drivers/psql/params.cpp"
             "src/fluxmt/drivers/psql/result.cpp"
+			"src/fluxmt/drivers/psql/tsquery.cpp"
     )
 
     target_link_libraries(fluxmt_psql PUBLIC fluxmt_shared)

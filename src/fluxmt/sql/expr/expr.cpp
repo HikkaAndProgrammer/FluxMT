@@ -15,6 +15,7 @@
 #include "nodes/operator/binary.hpp"
 #include "nodes/operator/cast.hpp"
 #include "nodes/operator/ilike.hpp"
+#include "nodes/operator/like.hpp"
 #include "nodes/operator/postfix.hpp"
 #include "nodes/predicate/any.hpp"
 #include "nodes/predicate/between.hpp"
@@ -105,6 +106,10 @@ flux::impl::Expr flux::impl::make_empty_array(Expr array, std::string_view type)
 
 flux::impl::Expr flux::impl::make_cast(Expr operand, std::string_view type) {
     return make_expr<nodes::CastNode>(std::move(operand), std::string(type));
+}
+
+flux::impl::Expr flux::impl::make_like(Expr lhs, Expr rhs) {
+    return make_expr<nodes::LikeNode>(std::move(lhs), std::move(rhs));
 }
 
 flux::impl::Expr flux::impl::make_ilike(Expr lhs, Expr rhs) {

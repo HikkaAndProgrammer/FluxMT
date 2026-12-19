@@ -42,6 +42,7 @@ namespace flux::impl {
 
     struct syntax_t {
         ers::Status (*cast)(SqlContext&, const Expr& operand, std::string_view type) = nullptr;
+        ers::Status (*like)(SqlContext&, const Expr& lhs, const Expr& rhs) = nullptr;
         ers::Status (*ilike)(SqlContext&, const Expr& lhs, const Expr& rhs) = nullptr;
         ers::Status (*any)(SqlContext&, const Expr& operand, const Expr& array) = nullptr;
         ers::Status (*excluded)(SqlContext&, std::string_view column) = nullptr;
@@ -58,8 +59,12 @@ namespace flux::impl::syntax {
     FLUXMT_EXPORT ers::Status cast_postfix(SqlContext& ctx, const Expr& operand, std::string_view type);
     FLUXMT_EXPORT ers::Status cast_function(SqlContext& ctx, const Expr& operand, std::string_view type);
 
+    FLUXMT_EXPORT ers::Status like_operator(SqlContext& ctx, const Expr& lhs, const Expr& rhs);
+    FLUXMT_EXPORT ers::Status like_with_escape(SqlContext& ctx, const Expr& lhs, const Expr& rhs);
+
     FLUXMT_EXPORT ers::Status ilike_operator(SqlContext& ctx, const Expr& lhs, const Expr& rhs);
     FLUXMT_EXPORT ers::Status ilike_via_lower(SqlContext& ctx, const Expr& lhs, const Expr& rhs);
+    FLUXMT_EXPORT ers::Status ilike_via_lower_with_escape(SqlContext& ctx, const Expr& lhs, const Expr& rhs);
 
     FLUXMT_EXPORT ers::Status any_native(SqlContext& ctx, const Expr& operand, const Expr& array);
     FLUXMT_EXPORT ers::Status any_as_in_list(SqlContext& ctx, const Expr& operand, const Expr& array);
